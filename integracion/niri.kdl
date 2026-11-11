@@ -1,0 +1,15 @@
+// Jarvis en niri. Lo incluye ~/.config/niri/config.kdl como "extras.kdl" (enlace a este archivo).
+// Sin el enlace, niri arranca igual, sin nada de Jarvis.
+
+// Jarvis al iniciar sesión (movido tal cual desde config.kdl el 2026-11-10)
+spawn-at-startup "alacritty" "--title" "JARVIS" "-e" "/home/joseph/jarvis/.venv/bin/python" "/home/joseph/jarvis/jarvis.py"
+
+// Jarvis: terminal flotante arriba a la derecha, bajo la barra (la abre la píldora: ~/jarvis/integracion/bin/jarvis-abrir)
+window-rule {
+    match app-id="^jarvis$"
+    open-floating true
+    open-focused true
+    default-column-width { fixed 860; }
+    default-window-height { fixed 540; }
+    default-floating-position x=16 y=12 relative-to="top-right"
+}

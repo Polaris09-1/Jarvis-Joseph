@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# jarvis-ocultar — esconde la terminal de Jarvis y la deja otra vez como píldora, SIN parar lo que corre:
+# desconecta la ventana de la sesión de tmux "jarvis" (la ventana se cierra; el programa sigue en la sesión).
+# Se puede ejecutar dentro de esa terminal, desde tu programa o desde cualquier otro sitio.
+tmux -L jarvis detach-client -s jarvis 2>/dev/null
+exit 0

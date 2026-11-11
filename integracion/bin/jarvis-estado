@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# jarvis-estado <reposo|escuchando|pensando|respondiendo|error> — cambia la píldora de Jarvis.
+# Sin argumento: dice el estado actual. Atajo de: qs -c hola ipc call jarvis estado <estado>
+if [ $# -eq 0 ]; then exec qs -c hola ipc call jarvis info; fi
+exec qs -c hola ipc call jarvis estado "$1"
