@@ -1,7 +1,7 @@
 
 """Router seguro para ejecutar herramientas autorizadas."""
 
-import tools.files as files
+from jarvis.tools.filesystem import queries as files
 
 
 HERRAMIENTAS = {

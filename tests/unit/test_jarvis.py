@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import jarvis
+import jarvis.interfaces.cli as jarvis
 
 
 class TestCargarMemoria(unittest.TestCase):

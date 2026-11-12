@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import tools.files as files
+import jarvis.tools.filesystem.queries as files
 
 
 class TestValidarRuta(unittest.TestCase):

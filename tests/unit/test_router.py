@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-import tools.router as router
+import jarvis.tools.router as router
 
 
 class TestEjecutarHerramienta(unittest.TestCase):
@@ -58,7 +58,7 @@ class TestEjecutarHerramienta(unittest.TestCase):
 
         self.assertFalse(resultado["ok"])
 
-    @patch("tools.router.files.buscar_archivos")
+    @patch("jarvis.tools.router.files.buscar_archivos")
     def test_maneja_error_al_ejecutar_herramienta(self, buscar):
         buscar.side_effect = OSError("Error interno de prueba")
 
@@ -85,7 +85,7 @@ class TestEjecutarHerramienta(unittest.TestCase):
         self.assertFalse(resultado["ok"])
         self.assertIn("Tipo de argumento inválido", resultado["error"])
 
-    @patch("tools.router.files.buscar_archivos")
+    @patch("jarvis.tools.router.files.buscar_archivos")
     def test_ejecuta_busqueda_autorizada(self, buscar):
         buscar.return_value = [{"nombre": "jarvis.py"}]
 
