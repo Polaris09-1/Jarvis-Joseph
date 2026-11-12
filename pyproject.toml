@@ -57,7 +57,7 @@ warn_unused_ignores = true
 # Solo los módulos nuevos se comprueban en modo estricto. El código heredado
 # (interfaces.cli, tools.router, tools.filesystem.queries) se irá incorporando
 # a medida que se refactorice.
-files = ["src/jarvis/core", "src/jarvis/memory", "src/jarvis/ai", "src/jarvis/interfaces", "src/jarvis/main.py", "src/jarvis/__main__.py"]
+files = ["src/jarvis/core", "src/jarvis/memory", "src/jarvis/ai", "src/jarvis/interfaces", "src/jarvis/main.py", "src/jarvis/__main__.py", "src/jarvis/security"]
 
 [[tool.mypy.overrides]]
 module = ["ollama", "ollama.*"]
