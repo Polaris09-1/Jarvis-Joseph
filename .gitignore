@@ -11,3 +11,6 @@ build/
 dist/
 logs/
 *.backup
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
