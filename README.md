@@ -50,6 +50,16 @@ Dependencias de ejecución: `ollama`, `rich`, `httpx` y `pydantic` (las dos últ
 
 También `python -m jarvis`. Con un mensaje como argumento, responde y termina.
 
+Antes del primer uso, comprueba el entorno:
+
+```bash
+.venv/bin/jarvis --comprobar
+```
+
+Revisa el directorio de datos, la auditoría, la memoria y la conexión con Ollama y, si responde,
+pide al modelo que use una herramienta para ver si lo hace (una sola muestra; no ejecuta nada).
+Termina con código 0 si todo está bien y 1 si algo falla.
+
 | Comando | Qué hace |
 |---|---|
 | `/recuerda <texto>` | Guarda algo en la memoria permanente |
@@ -132,7 +142,7 @@ Más detalle en [docs/architecture/arquitectura.md](docs/architecture/arquitectu
 scripts/check.sh
 ```
 
-Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 308 pruebas. Ninguna necesita Ollama, red ni
+Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 315 pruebas. Ninguna necesita Ollama, red ni
 escribe fuera de directorios temporales. Ver
 [docs/development/desarrollo.md](docs/development/desarrollo.md).
 
@@ -168,6 +178,7 @@ integracion/instalar.sh --simular
 - [Arquitectura](docs/architecture/arquitectura.md)
 - [Seguridad](docs/security/seguridad.md)
 - [Desarrollo](docs/development/desarrollo.md)
+- [Estado: implementado, sin verificar y pendiente](docs/development/estado.md)
 - [Integración de escritorio](JARVIS.md)
 - [Contexto del proyecto](CONTEXTO_JARVIS.md)
 - [Investigaciones](docs/research/)
