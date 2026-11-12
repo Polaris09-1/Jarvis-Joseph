@@ -35,8 +35,12 @@ class ToolExecutor(Protocol):
         """Esquemas de herramientas en el formato que espera el modelo."""
         ...
 
-    def execute(self, name: str, arguments: Any) -> Mapping[str, Any]:
-        """Ejecuta (o deniega) una petición. Nunca lanza: devuelve ``{"ok": ...}``."""
+    def execute_many(self, calls: Sequence[tuple[Any, Any]]) -> Sequence[Mapping[str, Any]]:
+        """Ejecuta (o deniega) las peticiones de una ronda, en orden.
+
+        Recibe pares ``(nombre, argumentos)`` y devuelve un resultado
+        ``{"ok": ...}`` por petición. Nunca lanza.
+        """
         ...
 
 
@@ -144,7 +148,8 @@ class ConversationEngine:
             )
             for call in calls:
                 yield ToolStarted(call.name, call.arguments)
-                result = self._tools.execute(call.name, call.arguments)
+            results = self._tools.execute_many([(call.name, call.arguments) for call in calls])
+            for call, result in zip(calls, results, strict=True):
                 ok = bool(result.get("ok"))
                 error = None if ok else str(result.get("error", "error desconocido"))
                 yield ToolFinished(call.name, ok, error)

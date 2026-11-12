@@ -229,6 +229,17 @@ class SecurityEngine:
             raise AuthorizationDenied("STATE_UNAVAILABLE", ("estado del recurso no válido",))
         return token
 
+    def record_rejection(self, principal: Principal, tool: str, code: str, detail: str) -> None:
+        """Anota una petición que se rechazó antes de llegar a ser una operación
+        (herramienta desconocida, argumentos inválidos, ruta fuera de la raíz)."""
+        self._audit.record(
+            "request_rejected",
+            principal=self._principal_fields(principal),
+            tool=tool,
+            code=code,
+            detail=detail[:300],
+        )
+
     # -- lotes ---------------------------------------------------------------
 
     def create_manifest(

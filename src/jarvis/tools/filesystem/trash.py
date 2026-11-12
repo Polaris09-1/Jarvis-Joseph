@@ -93,7 +93,9 @@ class Trash:
 
     def list(self) -> list[TrashRecord]:
         """Elementos en la papelera, del más reciente al más antiguo."""
-        records = []
+        records: list[TrashRecord] = []
+        if self._root.lstat(self._info) is None:
+            return records  # todavía no se ha retirado nada
         for entry in self._root.list_dir(self._info):
             if entry.is_dir or not entry.name.endswith(".json"):
                 continue

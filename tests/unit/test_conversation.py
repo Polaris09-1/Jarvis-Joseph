@@ -43,9 +43,10 @@ class FakeTools:
     def definitions(self) -> list[dict[str, Any]]:
         return [{"type": "function", "function": {"name": name}} for name in self.results]
 
-    def execute(self, name: str, arguments: Any) -> dict[str, Any]:
-        self.executed.append((name, arguments))
-        return self.results.get(name, {"ok": False, "error": "Herramienta desconocida."})
+    def execute_many(self, calls: list[tuple[str, Any]]) -> list[dict[str, Any]]:
+        self.executed.extend(calls)
+        missing = {"ok": False, "error": "Herramienta desconocida."}
+        return [self.results.get(name, missing) for name, _ in calls]
 
 
 # --- prompt ---------------------------------------------------------------------
