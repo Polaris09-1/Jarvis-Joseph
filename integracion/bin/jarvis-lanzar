@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# jarvis-lanzar [argumentos] — ejecuta JARVIS desde este repositorio, esté donde esté clonado.
+# Usa el entorno virtual del repositorio (.venv). Los argumentos pasan tal cual a `python -m jarvis`.
+set -eu
+BIN="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+REPO="$(dirname "$(dirname "$BIN")")"
+PYTHON="$REPO/.venv/bin/python"
+if [ ! -x "$PYTHON" ]; then
+    echo "No encuentro $PYTHON. Crea el entorno: python -m venv .venv && .venv/bin/pip install -e ." >&2
+    exit 1
+fi
+# src/ en la ruta de módulos: funciona también sin haber instalado el paquete.
+export PYTHONPATH="$REPO/src${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PYTHON" -m jarvis "$@"

@@ -16,8 +16,8 @@ if [ "${1:-}" = quitar ]; then
 fi
 
 mkdir -p "$EXTRAS"
-ln -sfn "$I/barra/PildoraJarvis.qml" "$EXTRAS/PildoraJarvis.qml"
-ln -sfn "$I/niri.kdl" "$NIRI"
+ln -sfn "$I/quickshell/PildoraJarvis.qml" "$EXTRAS/PildoraJarvis.qml"
+ln -sfn "$I/niri/jarvis.kdl" "$NIRI"
 if ! grep -qix 'jarvis' "$EXCLUIR" 2>/dev/null; then
     [ -e "$EXCLUIR" ] || printf '# Textos que nunca deben ir al repositorio niri-kde (lo leen sincronizar.sh y revisar-privacidad.sh).\n# Uno por línea, sin distinguir mayúsculas. Este archivo no está en el repositorio.\n' > "$EXCLUIR"
     echo jarvis >> "$EXCLUIR"

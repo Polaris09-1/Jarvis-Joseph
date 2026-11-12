@@ -2,10 +2,11 @@
 # jarvis-abrir [alternar] — muestra la terminal flotante de Jarvis (Alacritty, app-id "jarvis").
 #   Si la ventana ya existe: la enfoca; con "alternar" (clic en la píldora) y ya enfocada: la oculta.
 #   Si no existe: abre Alacritty conectado a la sesión de tmux "jarvis"; si la sesión no existe, la crea con
-#   el comando de ~/jarvis/integracion/jarvis.conf. Lo que corre dentro sobrevive a ocultar (jarvis-ocultar).
+#   el comando de integracion/jarvis.conf. Lo que corre dentro sobrevive a ocultar (jarvis-ocultar).
 set -u
-CONF="$HOME/jarvis/integracion"
-BIN="$HOME/jarvis/integracion/bin"
+# Carpeta real de este script, aunque se llame a través de un enlace.
+BIN="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+CONF="$(dirname "$BIN")"
 MARCA="${XDG_RUNTIME_DIR:-/tmp}/jarvis-abriendo"
 
 ventana=$(niri msg -j windows 2>/dev/null | jq -r 'first(.[] | select(.app_id == "jarvis") | "\(.id) \(.is_focused)") // empty')
@@ -21,9 +22,10 @@ touch "$MARCA"
 
 JARVIS_COMANDO="$BIN/jarvis-marcador"
 JARVIS_CARPETA="$HOME"
+# shellcheck source=/dev/null
 [ -r "$CONF/jarvis.conf" ] && . "$CONF/jarvis.conf"
 
 export PATH="$BIN:$PATH"      # dentro: jarvis-ocultar y jarvis-estado por su nombre
 export JARVIS=1               # tu programa puede saber que corre en la terminal de Jarvis
 exec alacritty --class jarvis -T Jarvis --working-directory "$JARVIS_CARPETA" \
-    -e tmux -L jarvis -f "$CONF/tmux.conf" new-session -A -s jarvis "$JARVIS_COMANDO"
+    -e tmux -L jarvis -f "$CONF/tmux/tmux.conf" new-session -A -s jarvis "$JARVIS_COMANDO"

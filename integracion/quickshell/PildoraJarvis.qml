@@ -6,7 +6,7 @@ import Quickshell.Io
 // ~/.local/share/hola/extras, y PildoraJarvis.qml ahí es un enlace a este archivo. Sin el enlace, no hay píldora.
 // Solo estética: una red de nodos y conexiones con colores de matugen y cinco estados visuales.
 //   Cambiar el estado:  qs -c hola ipc call jarvis estado <reposo|escuchando|pensando|respondiendo|error>
-//                       (o ~/jarvis/integracion/bin/jarvis-estado <estado>, o escribir el nombre en
+//                       (o integracion/bin/jarvis-estado <estado>, o escribir el nombre en
 //                        $XDG_RUNTIME_DIR/jarvis/estado)
 //   Clic: abre la terminal de Jarvis; si ya está delante, la oculta (bin/jarvis-abrir alternar).
 // Consumo: dibuja solo lo que cambia, a 4 fotogramas por segundo en reposo y error y ~15 en los demás;
@@ -25,7 +25,9 @@ Rectangle {
                                       respondiendo: "respondiendo", error: "error" })
     property string estado: "reposo"
     readonly property string carpetaEstado: Quickshell.env("XDG_RUNTIME_DIR") + "/jarvis"
-    readonly property string bin: Quickshell.env("HOME") + "/jarvis/integracion/bin"
+    // Enlace estable que crea integracion/instalar.sh hacia la carpeta integracion/ del repositorio:
+    // así la píldora no depende de dónde esté clonado.
+    readonly property string bin: Quickshell.env("HOME") + "/.config/jarvis/integracion/bin"
 
     function poner(e) {
         e = String(e || "").trim()
