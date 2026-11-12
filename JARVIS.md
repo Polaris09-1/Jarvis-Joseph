@@ -1,29 +1,32 @@
 # Jarvis en el escritorio
 
 Píldora de Jarvis en la barra, terminal flotante que se esconde sin cerrar lo que corre, y regla de niri.
-**Todo vive en este repo** (`~/jarvis/integracion/`). El repo público `niri-kde` solo tiene dos ganchos genéricos
-y vacíos que no nombran a Jarvis; si quitas los enlaces (o borras `~/jarvis`), el escritorio funciona igual.
+**Todo vive en este repositorio** (carpeta `integracion/`), esté donde esté clonado. El repo público `niri-kde` solo tiene dos ganchos genéricos
+y vacíos que no nombran a Jarvis; si quitas los enlaces (o borras este repositorio), el escritorio funciona igual.
 
 ## Archivos
 
 | Archivo | Qué es |
 |---|---|
-| `integracion/barra/PildoraJarvis.qml` | La píldora (red de nodos, estados, clic, IPC) |
+| `integracion/quickshell/PildoraJarvis.qml` | La píldora (red de nodos, estados, clic, IPC) |
 | `integracion/bin/jarvis-abrir` | Abre/enfoca la terminal; con `alternar` (el clic) la oculta si ya está delante |
 | `integracion/bin/jarvis-ocultar` | **El comando para esconderla** sin parar lo que corre |
 | `integracion/bin/jarvis-estado` | Cambia el estado de la píldora desde la terminal o tu código |
 | `integracion/bin/jarvis-marcador` | Lo que corre ahora en la terminal (marcador hasta que pongas tu programa) |
 | `integracion/jarvis.conf` | **Qué programa se lanza** (`JARVIS_COMANDO`) y en qué carpeta |
-| `integracion/tmux.conf` | tmux propio de Jarvis (socket `jarvis`, sin barra: parece una terminal normal) |
-| `integracion/niri.kdl` | Regla de ventana (flotante 860 × 540 arriba a la derecha) y el `spawn-at-startup` de `jarvis.py` que antes estaba en `config.kdl` |
-| `integracion/instalar.sh` | Crea los enlaces (`./instalar.sh`) o los quita (`./instalar.sh quitar`) |
+| `integracion/tmux/tmux.conf` | tmux propio de Jarvis (socket `jarvis`, sin barra: parece una terminal normal) |
+| `integracion/niri/jarvis.kdl` | Regla de ventana (flotante 860 × 540 arriba a la derecha) y el `spawn-at-startup` que lanza JARVIS al iniciar sesión |
+| `integracion/bin/jarvis-lanzar` | Ejecuta JARVIS (`python -m jarvis`) con el `.venv` de este repositorio |
+| `integracion/instalar.sh` | Crea los enlaces, los quita o muestra su estado; con `--simular` no cambia nada |
 
 ### Cómo se engancha (enlaces, nada copiado)
 
-- `~/.local/share/hola/extras/PildoraJarvis.qml` → `integracion/barra/PildoraJarvis.qml`.
+- `~/.config/jarvis/integracion` → la carpeta `integracion/` de este repositorio. Es la ruta
+  estable que usan la píldora y la regla de niri, para no depender de dónde esté clonado.
+- `~/.local/share/hola/extras/PildoraJarvis.qml` → `integracion/quickshell/PildoraJarvis.qml`.
   La barra (`hola`) carga **cualquier** `.qml` de esa carpeta al inicio de la isla derecha y le da
   `tema` (colores de matugen), `s` (la barra) y `principal` (true solo en el monitor principal).
-- `~/.config/niri/extras.kdl` → `integracion/niri.kdl`. `config.kdl` tiene `include optional=true "extras.kdl"`.
+- `~/.config/niri/extras.kdl` → `integracion/niri/jarvis.kdl`. `config.kdl` tiene `include optional=true "extras.kdl"`.
 - `~/.config/sincronizar-excluir.txt` (contiene `jarvis`): `sincronizar.sh` quita de la copia lo que coincida y
   `revisar-privacidad.sh` **falla** si algo con ese texto se cuela en el repo público (nombre o contenido).
 
@@ -61,7 +64,8 @@ qs -c hola ipc call jarvis abrir               # muestra la terminal
 qs -c hola ipc call jarvis ocultar             # la esconde
 ```
 
-O el atajo `jarvis-estado pensando` (dentro de la terminal de Jarvis ya está en el `PATH`).
+JARVIS ya lo hace solo: al conversar escribe `pensando`, `respondiendo`, `reposo` o `error` en
+`$XDG_RUNTIME_DIR/jarvis/estado` (ver más abajo). Para cambiarlo a mano, el atajo `jarvis-estado pensando` (dentro de la terminal de Jarvis ya está en el `PATH`).
 
 Desde Python:
 
@@ -98,27 +102,52 @@ niri no puede minimizar ventanas: por eso se usa tmux para que "ocultar" no mate
 Edita `integracion/jarvis.conf`:
 
 ```bash
-JARVIS_COMANDO="$HOME/jarvis/.venv/bin/python $HOME/jarvis/jarvis.py"
-JARVIS_CARPETA="$HOME/jarvis"
+JARVIS_COMANDO="$BIN/jarvis-lanzar"
+JARVIS_CARPETA="$HOME"
 ```
 
 Vale para la **próxima** sesión: si ya hay una, ciérrala antes (sal del programa o
 `tmux -L jarvis kill-session -t jarvis`).
 
-**Ojo:** `integracion/niri.kdl` sigue lanzando `jarvis.py` al iniciar sesión en su propia ventana (como antes,
+**Ojo:** `integracion/niri/jarvis.kdl` sigue lanzando JARVIS al iniciar sesión en su propia ventana (como antes,
 título "JARVIS", fuera de tmux y sin la regla flotante). Cuando la terminal de la píldora lo lleve, quita esa línea
 `spawn-at-startup` para no tener dos Jarvis. Si quieres que arranque escondido con la sesión, se puede cambiar por:
 
 ```kdl
-spawn-at-startup "tmux" "-L" "jarvis" "-f" "/home/joseph/jarvis/integracion/tmux.conf" "new-session" "-d" "-s" "jarvis" "/home/joseph/jarvis/.venv/bin/python /home/joseph/jarvis/jarvis.py"
+spawn-at-startup "sh" "-c" "exec tmux -L jarvis -f \"$HOME/.config/jarvis/integracion/tmux/tmux.conf\" new-session -d -s jarvis \"$HOME/.config/jarvis/integracion/bin/jarvis-lanzar\""
 ```
 
 (sin probar aún).
 
+## Instalar
+
+```bash
+integracion/instalar.sh --simular    # muestra lo que haría, sin cambiar nada
+```
+
+```bash
+integracion/instalar.sh              # crea los enlaces que falten
+```
+
+```bash
+integracion/instalar.sh estado       # qué está instalado, sin instalar o es ajeno
+```
+
+El instalador es idempotente y no sobrescribe nada que no sea suyo: si un destino ya existe
+(por ejemplo, un enlace al proyecto original en `~/jarvis`), lo deja como está, avisa y termina
+con código 3. Con `--forzar` lo aparta como copia de seguridad (`*.copia-jarvis-<fecha>`) antes de
+enlazar. Lo que instala queda anotado en `~/.local/state/jarvis/instalacion.tsv`.
+
+> Estado de verificación: la sintaxis de los scripts y el instalador (contra directorios
+> temporales) están probados. La píldora, la regla de niri y la terminal de tmux **no se han
+> ejecutado** tras reorganizar las rutas; conviene probarlas con `--simular` primero.
+
 ## Quitarlo todo
 
 ```bash
-~/jarvis/integracion/instalar.sh quitar     # luego reinicia la barra
+integracion/instalar.sh quitar     # luego reinicia la barra
 ```
 
-El escritorio queda exactamente igual que sin Jarvis: sin píldora, sin regla, sin errores.
+Solo quita los enlaces que él mismo creó y que siguen apuntando donde los dejó, y restaura las
+copias de seguridad que hizo. El escritorio queda igual que sin Jarvis: sin píldora, sin regla,
+sin errores. La línea `jarvis` de `~/.config/sincronizar-excluir.txt` se conserva a propósito.
