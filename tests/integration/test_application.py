@@ -168,3 +168,15 @@ def test_data_dir_outside_root_and_invalid_root(tmp_path: Path) -> None:
             Settings(security=SecuritySettings(root=home), paths=PathSettings(data_dir=home)),
             model=FakeModel(),
         )
+
+
+def test_tarea_command_orchestrates_subagents(tmp_path: Path) -> None:
+    plan = '[{"perfil": "lector", "instruccion": "lee docs/notas.txt"}]'
+    read = ToolCall("leer_archivo", {"ruta": "docs/notas.txt"})
+    app, ui, out = make(tmp_path, [], plan, [read], "Dice: comprar pan.", "Debe comprar pan.")
+    assert ui.handle_command("/tarea revisa mis notas") is True
+    text = out.getvalue()
+    assert "· ok (lector) lee docs/notas.txt" in text and "JARVIS › Debe comprar pan." in text
+    assert {e["principal"]["agent"] for e in app.audit.entries()} == {"lector-1"}
+    ui.handle_command("/tarea")
+    assert "/tarea <texto>" in out.getvalue()  # sin texto, muestra la ayuda

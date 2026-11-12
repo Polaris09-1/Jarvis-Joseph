@@ -11,6 +11,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from jarvis.agents.agent import DEFAULT_PROFILES
+from jarvis.agents.orchestrator import Orchestrator
 from jarvis.ai.conversation import ConversationEngine
 from jarvis.ai.model_client import ModelClient, OllamaClient
 from jarvis.ai.prompts import PromptBuilder
@@ -45,6 +47,7 @@ class Application:
     audit: AuditLog
     registry: ToolRegistry
     router: ToolRouter
+    orchestrator: Orchestrator
     legacy_import: LegacyImport | None = None
 
 
@@ -144,5 +147,6 @@ def build_application(
         audit=audit,
         registry=registry,
         router=router,
+        orchestrator=Orchestrator(client, router, DEFAULT_PROFILES, settings.agents),
         legacy_import=legacy_import,
     )

@@ -13,6 +13,7 @@ from rich.panel import Panel
 from jarvis.ai.conversation import TextDelta, ToolFinished, ToolStarted
 from jarvis.core.application import Application
 from jarvis.core.exceptions import (
+    JarvisError,
     MemoryStoreError,
     MemoryValidationError,
     ModelError,
@@ -25,6 +26,7 @@ AYUDA = """[bold]Comandos:[/]
   /memoria           muestra lo que recuerda
   /olvida            borra los recuerdos y el historial
   /nuevo             empieza conversación nueva (conserva recuerdos)
+  /tarea <texto>     divide una tarea en subtareas y las delega en subagentes
   /herramientas      lista las herramientas disponibles y su riesgo
   /auditoria         verifica el registro de auditoría
   /ayuda             esta ayuda
@@ -130,6 +132,8 @@ class TerminalUI:
             elif command == "/nuevo":
                 memory.clear_history()
                 self.console.print("[yellow]Conversación reiniciada.[/]")
+            elif command == "/tarea" and argument.strip():
+                self._run_task(argument.strip())
             elif command == "/herramientas":
                 self._show_tools()
             elif command == "/auditoria":
@@ -162,3 +166,20 @@ class TerminalUI:
             self.console.print(f"[green]Auditoría íntegra: {result.entries} entradas.[/]")
         else:
             self.console.print(f"[red]Auditoría alterada: {result.error}.[/]")
+
+    def _run_task(self, task: str) -> None:
+        """Orquesta una tarea y muestra el estado de cada subtarea y el resumen."""
+        try:
+            result = self.app.orchestrator.run(self.app.principal, task)
+        except JarvisError as exc:
+            self.console.print(f"[red]No se pudo completar la tarea: {exc}[/]")
+            return
+        for item in result.subtasks:
+            color = "green" if item.status == "ok" else "yellow"
+            detail = f" — {item.error}" if item.error else ""
+            self.console.print(
+                f"[{color}]· {item.status}[/] [dim]({item.task.profile})[/] "
+                f"{item.task.instruction}{detail}",
+                highlight=False,
+            )
+        self.console.print(f"[bold cyan]{self._name} ›[/] {result.summary}\n", highlight=False)
