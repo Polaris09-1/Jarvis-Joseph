@@ -1,114 +1,24 @@
-#!/usr/bin/env python3
-"""JARVIS — Fase 1: cerebro con personalidad + memoria"""
+"""Interfaz de terminal de JARVIS.
 
-import json
-import sys
-from datetime import datetime
-from pathlib import Path
+Solo presenta: lee lo que escribe el usuario, muestra la respuesta y traduce
+los comandos ``/...`` a llamadas a la memoria. La conversación, la memoria y
+el modelo viven en sus propios módulos.
+"""
 
-import ollama
+from __future__ import annotations
+
 from rich.console import Console
 from rich.panel import Panel
 
-MODELO = "qwen3.5:4b"
-NOMBRE_IA = "JARVIS"
-COMO_TE_LLAMA = "Señor"
-MAX_HISTORIAL = 30
-CARPETA = Path.home() / ".local/share/jarvis"
-ARCHIVO_MEMORIA = CARPETA / "memoria.json"
-
-console = Console()
-
-
-def cargar_memoria():
-    if ARCHIVO_MEMORIA.exists():
-        try:
-            memoria = json.loads(
-                ARCHIVO_MEMORIA.read_text(encoding="utf-8")
-            )
-
-            if (
-                not isinstance(memoria, dict)
-                or not isinstance(memoria.get("recuerdos"), list)
-                or not all(
-                    isinstance(recuerdo, str)
-                    for recuerdo in memoria["recuerdos"]
-                )
-                or not isinstance(memoria.get("historial"), list)
-                or not all(
-                    isinstance(mensaje, dict)
-                    and mensaje.get("role") in ("user", "assistant")
-                    and isinstance(mensaje.get("content"), str)
-                    for mensaje in memoria["historial"]
-                )
-            ):
-                raise ValueError("Estructura de memoria inválida")
-
-            return memoria
-
-        except (json.JSONDecodeError, ValueError):
-            console.print("[yellow]Memoria dañada, empiezo de cero.[/]")
-
-    return {"recuerdos": [], "historial": []}
-
-
-def guardar_memoria(memoria):
-    CARPETA.mkdir(parents=True, exist_ok=True)
-    memoria["historial"] = memoria["historial"][-MAX_HISTORIAL:]
-    ARCHIVO_MEMORIA.write_text(
-        json.dumps(memoria, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
-
-def prompt_sistema(memoria):
-    ahora = datetime.now().strftime("%A %d de %B de %Y, %H:%M")
-    recuerdos = "\n".join(f"- {r}" for r in memoria["recuerdos"]) or "- (nada aún)"
-    return f"""Eres {NOMBRE_IA}, el asistente personal de tu usuario, inspirado en el Jarvis de Iron Man.
-Personalidad: educado, leal, eficiente, con un humor seco y elegante. Te diriges al usuario como "{COMO_TE_LLAMA}".
-Reglas:
-- Responde siempre en español, salvo que te hablen en otro idioma.
-- Sé breve y directo: 1 a 4 frases, salvo que te pidan detalle.
-- Si no sabes algo, dilo con honestidad; nunca inventes datos.
-- Corres en la terminal de Arch Linux del usuario.
-
-Fecha y hora actual: {ahora}
-
-Cosas que el usuario te pidió recordar:
-{recuerdos}"""
-
-
-def responder(memoria, texto):
-    mensajes = [{"role": "system", "content": prompt_sistema(memoria)}]
-    mensajes += memoria["historial"]
-    mensajes.append({"role": "user", "content": texto})
-
-    console.print(f"[bold cyan]{NOMBRE_IA} ›[/] ", end="")
-    respuesta = ""
-    try:
-        for trozo in ollama.chat(
-            model=MODELO,
-            messages=mensajes,
-            stream=True,
-            think=False,
-            keep_alive="30m",
-            options={"num_ctx": 4096},
-        ):
-            pedazo = trozo["message"]["content"]
-            respuesta += pedazo
-            console.print(pedazo, end="", style="cyan", highlight=False)
-    except ollama.ResponseError as e:
-        console.print(f"\n[red]Error del modelo: {e.error}[/]")
-        return
-    except Exception:
-        console.print("\n[red]No puedo conectar con Ollama. ¿Está activo? "
-                      "→ sudo systemctl start ollama[/]")
-        return
-    console.print("\n")
-
-    memoria["historial"].append({"role": "user", "content": texto})
-    memoria["historial"].append({"role": "assistant", "content": respuesta})
-    guardar_memoria(memoria)
-
+from jarvis.ai.conversation import TextDelta, ToolFinished, ToolStarted
+from jarvis.core.application import Application
+from jarvis.core.exceptions import (
+    MemoryStoreError,
+    MemoryValidationError,
+    ModelError,
+    ModelNotFoundError,
+    ModelUnavailableError,
+)
 
 AYUDA = """[bold]Comandos:[/]
   /recuerda <texto>  guarda algo en memoria permanente
@@ -119,56 +29,109 @@ AYUDA = """[bold]Comandos:[/]
   /salir             cerrar"""
 
 
-def manejar_comando(memoria, texto):
-    cmd, _, arg = texto.partition(" ")
-    if cmd in ("/salir", "/exit", "/bye"):
-        console.print(f"[cyan]Hasta luego, {COMO_TE_LLAMA}.[/]")
-        return False
-    if cmd == "/recuerda" and arg.strip():
-        memoria["recuerdos"].append(arg.strip())
-        guardar_memoria(memoria)
-        console.print("[green]Anotado.[/]")
-    elif cmd == "/memoria":
-        lista = "\n".join(f"• {r}" for r in memoria["recuerdos"]) or "(vacía)"
-        console.print(Panel(lista, title="Recuerdos", border_style="cyan"))
-    elif cmd == "/olvida":
-        memoria["recuerdos"].clear()
-        memoria["historial"].clear()
-        guardar_memoria(memoria)
-        console.print("[yellow]Memoria borrada.[/]")
-    elif cmd == "/nuevo":
-        memoria["historial"].clear()
-        guardar_memoria(memoria)
-        console.print("[yellow]Conversación reiniciada.[/]")
-    else:
-        console.print(AYUDA)
-    return True
+class TerminalUI:
+    """Bucle de conversación en la terminal."""
 
+    def __init__(self, app: Application, console: Console | None = None) -> None:
+        self.app = app
+        self.console = console or Console()
+        self._name = app.settings.persona.name
+        self._address = app.settings.persona.address_user_as
 
-def main():
-    memoria = cargar_memoria()
-    console.print(Panel(
-        f"[bold cyan]{NOMBRE_IA}[/] en línea · modelo [dim]{MODELO}[/]\n"
-        f"Escribe [bold]/ayuda[/] para ver comandos.",
-        border_style="cyan",
-    ))
-    if len(sys.argv) > 1:
-        responder(memoria, " ".join(sys.argv[1:]))
-        return
-    while True:
-        try:
-            texto = console.input("[bold magenta]tú ›[/] ").strip()
-        except (KeyboardInterrupt, EOFError):
-            console.print(f"\n[cyan]Hasta luego, {COMO_TE_LLAMA}.[/]")
-            break
-        if not texto:
-            continue
-        if texto.startswith("/"):
-            if not manejar_comando(memoria, texto):
+    # -- arranque ------------------------------------------------------------
+
+    def run(self, message: str | None = None) -> None:
+        """Muestra la cabecera y atiende un mensaje único o el bucle interactivo."""
+        self.console.print(
+            Panel(
+                f"[bold cyan]{self._name}[/] en línea · modelo "
+                f"[dim]{self.app.settings.model.model}[/]\n"
+                f"Escribe [bold]/ayuda[/] para ver comandos.",
+                border_style="cyan",
+            )
+        )
+        if self.app.legacy_import:
+            imported = self.app.legacy_import
+            self.console.print(
+                f"[dim]Importados {imported.memories} recuerdos y {imported.messages} mensajes "
+                f"de memoria.json (el fichero original no se ha modificado).[/]"
+            )
+        if message:
+            self.respond(message)
+            return
+        while True:
+            try:
+                text = self.console.input("[bold magenta]tú ›[/] ").strip()
+            except (KeyboardInterrupt, EOFError):
+                self.console.print(f"\n[cyan]Hasta luego, {self._address}.[/]")
                 break
-        else:
-            responder(memoria, texto)
+            if not text:
+                continue
+            if text.startswith("/"):
+                if not self.handle_command(text):
+                    break
+            else:
+                self.respond(text)
 
+    # -- conversación --------------------------------------------------------
 
-if __name__ == "__main__":
-    main()
+    def respond(self, text: str) -> None:
+        """Envía ``text`` al modelo y muestra la respuesta según llega."""
+        self.console.print(f"[bold cyan]{self._name} ›[/] ", end="")
+        try:
+            for event in self.app.conversation.respond(text):
+                if isinstance(event, TextDelta):
+                    self.console.print(event.text, end="", style="cyan", highlight=False)
+                elif isinstance(event, ToolStarted):
+                    self.console.print(f"\n[dim]· herramienta: {event.name}[/]", highlight=False)
+                elif isinstance(event, ToolFinished) and not event.ok:
+                    self.console.print(f"[dim]· {event.name}: {event.error}[/]", highlight=False)
+        except ModelUnavailableError:
+            self.console.print(
+                "\n[red]No puedo conectar con Ollama. ¿Está activo? "
+                "→ sudo systemctl start ollama[/]"
+            )
+            return
+        except ModelNotFoundError as exc:
+            self.console.print(
+                f"\n[red]Error del modelo: {exc} → ollama pull {self.app.settings.model.model}[/]"
+            )
+            return
+        except ModelError as exc:
+            self.console.print(f"\n[red]Error del modelo: {exc}[/]")
+            return
+        except MemoryStoreError as exc:
+            self.console.print(f"\n[red]No pude guardar la conversación: {exc}[/]")
+            return
+        self.console.print("\n")
+
+    # -- comandos ------------------------------------------------------------
+
+    def handle_command(self, text: str) -> bool:
+        """Ejecuta un comando ``/...``. Devuelve ``False`` si hay que salir."""
+        command, _, argument = text.partition(" ")
+        memory = self.app.memory
+        try:
+            if command in ("/salir", "/exit", "/bye"):
+                self.console.print(f"[cyan]Hasta luego, {self._address}.[/]")
+                return False
+            if command == "/recuerda" and argument.strip():
+                memory.remember(argument)
+                self.console.print("[green]Anotado.[/]")
+            elif command == "/memoria":
+                lines = "\n".join(f"• {record.text}" for record in memory.recall()) or "(vacía)"
+                self.console.print(Panel(lines, title="Recuerdos", border_style="cyan"))
+            elif command == "/olvida":
+                memory.forget_all()
+                memory.clear_history()
+                self.console.print("[yellow]Memoria borrada.[/]")
+            elif command == "/nuevo":
+                memory.clear_history()
+                self.console.print("[yellow]Conversación reiniciada.[/]")
+            else:
+                self.console.print(AYUDA)
+        except MemoryValidationError as exc:
+            self.console.print(f"[red]No puedo guardar eso: {exc}.[/]")
+        except MemoryStoreError as exc:
+            self.console.print(f"[red]Error de memoria: {exc}[/]")
+        return True

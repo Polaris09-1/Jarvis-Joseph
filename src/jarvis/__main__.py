@@ -1,6 +1,6 @@
 """Permite ejecutar JARVIS con ``python -m jarvis``."""
 
-from jarvis.interfaces.cli import main
+from jarvis.main import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
