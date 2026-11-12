@@ -82,32 +82,39 @@ class TerminalUI:
     def respond(self, text: str) -> None:
         """Envía ``text`` al modelo y muestra la respuesta según llega."""
         self.console.print(f"[bold cyan]{self._name} ›[/] ", end="")
+        status = self.app.status
+        status.set("pensando")
+        error = self._stream_answer(text)
+        if error:
+            status.set("error")
+            self.console.print(f"\n[red]{error}[/]")
+            return
+        status.set("reposo")
+        self.console.print("\n")
+
+    def _stream_answer(self, text: str) -> str | None:
+        """Muestra la respuesta. Devuelve un mensaje de error, o ``None`` si todo fue bien."""
+        answering = False
         try:
             for event in self.app.conversation.respond(text):
                 if isinstance(event, TextDelta):
+                    if not answering:
+                        answering = True
+                        self.app.status.set("respondiendo")
                     self.console.print(event.text, end="", style="cyan", highlight=False)
                 elif isinstance(event, ToolStarted):
                     self.console.print(f"\n[dim]· herramienta: {event.name}[/]", highlight=False)
                 elif isinstance(event, ToolFinished) and not event.ok:
                     self.console.print(f"[dim]· {event.name}: {event.error}[/]", highlight=False)
         except ModelUnavailableError:
-            self.console.print(
-                "\n[red]No puedo conectar con Ollama. ¿Está activo? "
-                "→ sudo systemctl start ollama[/]"
-            )
-            return
+            return "No puedo conectar con Ollama. ¿Está activo? → sudo systemctl start ollama"
         except ModelNotFoundError as exc:
-            self.console.print(
-                f"\n[red]Error del modelo: {exc} → ollama pull {self.app.settings.model.model}[/]"
-            )
-            return
+            return f"Error del modelo: {exc} → ollama pull {self.app.settings.model.model}"
         except ModelError as exc:
-            self.console.print(f"\n[red]Error del modelo: {exc}[/]")
-            return
+            return f"Error del modelo: {exc}"
         except MemoryStoreError as exc:
-            self.console.print(f"\n[red]No pude guardar la conversación: {exc}[/]")
-            return
-        self.console.print("\n")
+            return f"No pude guardar la conversación: {exc}"
+        return None
 
     # -- comandos ------------------------------------------------------------
 

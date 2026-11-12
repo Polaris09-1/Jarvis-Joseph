@@ -18,6 +18,7 @@ from jarvis.ai.model_client import ModelClient, OllamaClient
 from jarvis.ai.prompts import PromptBuilder
 from jarvis.core.config import Settings
 from jarvis.core.exceptions import ConfigError, PathSecurityError
+from jarvis.integrations.desktop_status import DesktopStatus
 from jarvis.memory.manager import LegacyImport, MemoryManager
 from jarvis.security.approval import Approver
 from jarvis.security.audit import AuditLog
@@ -48,6 +49,7 @@ class Application:
     registry: ToolRegistry
     router: ToolRouter
     orchestrator: Orchestrator
+    status: DesktopStatus
     legacy_import: LegacyImport | None = None
 
 
@@ -74,6 +76,7 @@ def build_application(
     model: ModelClient | None = None,
     approver: Approver | None = None,
     on_memory_corruption: Callable[[Path, Path | None], None] | None = None,
+    status: DesktopStatus | None = None,
 ) -> Application:
     """Crea la aplicación a partir de la configuración.
 
@@ -83,6 +86,7 @@ def build_application(
         approver: canal de confirmación humana. Sin él, toda operación que
             requiera confirmación se deniega.
         on_memory_corruption: aviso cuando un fichero de memoria dañado se aparta.
+        status: publicador de estado para el escritorio; por defecto, desactivado.
 
     Raises:
         ConfigError: la raíz de seguridad no existe o no es utilizable.
@@ -148,5 +152,6 @@ def build_application(
         registry=registry,
         router=router,
         orchestrator=Orchestrator(client, router, DEFAULT_PROFILES, settings.agents),
+        status=status or DesktopStatus(None),
         legacy_import=legacy_import,
     )
