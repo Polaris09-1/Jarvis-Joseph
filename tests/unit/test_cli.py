@@ -15,7 +15,7 @@ import pytest
 from rich.console import Console
 
 from jarvis.core.application import Application, build_application
-from jarvis.core.config import PathSettings, Settings
+from jarvis.core.config import PathSettings, SecuritySettings, Settings
 from jarvis.core.exceptions import ModelError, ModelNotFoundError, ModelUnavailableError
 from jarvis.interfaces.cli import TerminalUI
 from jarvis.main import main
@@ -23,7 +23,11 @@ from tests.fixtures.fakes import FakeModel
 
 
 def make_app(tmp_path: Path, *script: Any) -> Application:
-    settings = Settings(paths=PathSettings(data_dir=tmp_path / "datos"))
+    home = tmp_path / "home"
+    home.mkdir(parents=True, exist_ok=True)
+    settings = Settings(
+        paths=PathSettings(data_dir=tmp_path / "datos"), security=SecuritySettings(root=home)
+    )
     return build_application(settings, model=FakeModel(*script))
 
 

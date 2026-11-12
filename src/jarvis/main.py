@@ -13,6 +13,7 @@ from jarvis.core.application import build_application
 from jarvis.core.config import load_settings
 from jarvis.core.exceptions import ConfigError, JarvisError
 from jarvis.core.logging import configure_logging
+from jarvis.interfaces.approval import ConsoleApprover
 from jarvis.interfaces.cli import TerminalUI
 
 
@@ -47,7 +48,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         settings = load_settings(args.config)
-        app = build_application(settings, on_memory_corruption=warn_corruption)
+        app = build_application(
+            settings,
+            approver=ConsoleApprover(console),
+            on_memory_corruption=warn_corruption,
+        )
     except ConfigError as exc:
         console.print(f"[red]Configuración no válida: {exc}[/]")
         return 2

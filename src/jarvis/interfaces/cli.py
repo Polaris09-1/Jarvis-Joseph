@@ -25,6 +25,8 @@ AYUDA = """[bold]Comandos:[/]
   /memoria           muestra lo que recuerda
   /olvida            borra los recuerdos y el historial
   /nuevo             empieza conversación nueva (conserva recuerdos)
+  /herramientas      lista las herramientas disponibles y su riesgo
+  /auditoria         verifica el registro de auditoría
   /ayuda             esta ayuda
   /salir             cerrar"""
 
@@ -128,6 +130,10 @@ class TerminalUI:
             elif command == "/nuevo":
                 memory.clear_history()
                 self.console.print("[yellow]Conversación reiniciada.[/]")
+            elif command == "/herramientas":
+                self._show_tools()
+            elif command == "/auditoria":
+                self._verify_audit()
             else:
                 self.console.print(AYUDA)
         except MemoryValidationError as exc:
@@ -135,3 +141,24 @@ class TerminalUI:
         except MemoryStoreError as exc:
             self.console.print(f"[red]Error de memoria: {exc}[/]")
         return True
+
+    def _show_tools(self) -> None:
+        lines = []
+        for name in self.app.registry.names():
+            tool = self.app.registry.get(name)
+            if tool is not None:
+                lines.append(f"{tool.base_risk.name}  [bold]{name}[/]  {tool.description}")
+        self.console.print(
+            Panel(
+                "\n".join(lines),
+                title="Herramientas (R0-R1 sin confirmación · R2-R3 con confirmación)",
+                border_style="cyan",
+            )
+        )
+
+    def _verify_audit(self) -> None:
+        result = self.app.audit.verify()
+        if result.ok:
+            self.console.print(f"[green]Auditoría íntegra: {result.entries} entradas.[/]")
+        else:
+            self.console.print(f"[red]Auditoría alterada: {result.error}.[/]")
