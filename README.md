@@ -1,0 +1,174 @@
+# JARVIS
+
+Asistente personal local sobre [Ollama](https://ollama.com). Conversa en la terminal, recuerda lo
+que le pides y puede consultar y modificar archivos de tu directorio personal **solo a través de
+un motor central de seguridad** que clasifica cada operación por riesgo, pide confirmación cuando
+hace falta y deja registro de todo.
+
+> **Estado real.** Lo descrito aquí está implementado y cubierto por pruebas automáticas. Lo que
+> aún no existe (voz, visión, web, interfaz gráfica propia) está en
+> [Limitaciones conocidas](#limitaciones-conocidas), no mezclado con lo que sí funciona.
+
+## Qué hace hoy
+
+- Conversación en streaming con un modelo local (por defecto `qwen3.5:4b`).
+- Recuerdos persistentes e historial de conversación, en ficheros separados.
+- Diez herramientas de archivos, cada una con su nivel de riesgo.
+- Confirmación por teclado para todo lo que modifica algo; papelera en lugar de borrado.
+- Registro de auditoría encadenado.
+- Delegación de tareas en subagentes con permisos reducidos (`/tarea`).
+- Integración opcional con el escritorio (niri, Quickshell, tmux).
+
+## Requisitos
+
+- Linux. Se usan llamadas propias de Linux (`O_NOFOLLOW`, `renameat2`, `flock`).
+- Python 3.11 o superior. La suite pasa en 3.11, 3.13 y 3.14.
+- Ollama en marcha con el modelo descargado: `ollama pull qwen3.5:4b`.
+
+## Instalación
+
+```bash
+python -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -e ".[dev]"
+```
+
+Dependencias de ejecución: `ollama`, `rich`, `httpx` y `pydantic` (las dos últimas ya las trae
+`ollama`). No se instala nada fuera del entorno virtual.
+
+## Uso
+
+```bash
+.venv/bin/jarvis
+```
+
+```bash
+.venv/bin/jarvis "¿qué hay en mi carpeta Documentos?"
+```
+
+También `python -m jarvis`. Con un mensaje como argumento, responde y termina.
+
+| Comando | Qué hace |
+|---|---|
+| `/recuerda <texto>` | Guarda algo en la memoria permanente |
+| `/memoria` | Muestra lo que recuerda |
+| `/olvida` | Borra recuerdos e historial |
+| `/nuevo` | Conversación nueva (conserva los recuerdos) |
+| `/tarea <texto>` | Divide una tarea en subtareas y las delega en subagentes |
+| `/herramientas` | Lista las herramientas y su riesgo |
+| `/auditoria` | Verifica la integridad del registro de auditoría |
+| `/ayuda`, `/salir` | Ayuda y salida |
+
+## Herramientas disponibles
+
+| Herramienta | Riesgo | Confirmación | Qué hace |
+|---|---|---|---|
+| `listar_directorio` | R0 | no | Lista un directorio |
+| `buscar_archivos` | R0 | no | Busca por nombre |
+| `informacion_archivo` | R0 | no | Nombre, extensión y tamaño |
+| `listar_papelera` | R0 | no | Elementos en la papelera de JARVIS |
+| `leer_archivo` | R1 | no | Lee texto UTF-8 (límite de tamaño) |
+| `crear_archivo` | R2 | sí | Crea un archivo; nunca sobrescribe |
+| `modificar_archivo` | R2 | sí | Sustituye el contenido; guarda la versión anterior en la papelera |
+| `mover_archivo` | R2 / R3 | sí | Mueve o renombra; nunca sobrescribe. R3 si es una carpeta |
+| `enviar_a_papelera` | R2 / R3 | sí | Retira a la papelera. R3 si es una carpeta |
+| `restaurar_de_papelera` | R2 | sí | Devuelve un elemento a su sitio; nunca sobrescribe |
+
+La ruta puede subir el riesgo: `.config`, `.local` y los ficheros de arranque del shell son R3
+también para leer; claves, credenciales, `.env`, `.git`, perfiles de navegador y los datos de
+JARVIS son R4 (prohibido, no se puede aprobar). No hay herramienta de shell ni de borrado
+definitivo. Detalle en [docs/security/seguridad.md](docs/security/seguridad.md).
+
+## Configuración
+
+Todo tiene un valor por defecto. Para cambiar algo, copia
+[`config/jarvis.example.toml`](config/jarvis.example.toml) a `~/.config/jarvis/config.toml` (o
+indica otro fichero con `--config` o `JARVIS_CONFIG`). Las claves desconocidas se rechazan al
+arrancar.
+
+| Variable de entorno | Efecto |
+|---|---|
+| `JARVIS_CONFIG` | Ruta del fichero de configuración |
+| `JARVIS_MODEL` | Modelo de Ollama |
+| `OLLAMA_HOST` / `JARVIS_OLLAMA_HOST` | Dirección del servidor |
+| `JARVIS_DATA_DIR` | Directorio de datos |
+
+Datos, por defecto en `~/.local/share/jarvis/`:
+
+| Fichero | Contenido |
+|---|---|
+| `recuerdos.json` | Lo que pediste recordar |
+| `historial.json` | Últimos mensajes de la conversación |
+| `audit/audit.jsonl` | Registro de auditoría |
+| `trash/` | Papelera |
+| `memoria.json` | Formato de la versión original. Se importa la primera vez y **no se modifica** |
+
+## Estructura
+
+```
+src/jarvis/
+├── main.py            argumentos y arranque
+├── core/              configuración, excepciones, logging, composición de la aplicación
+├── ai/                cliente de Ollama, prompt, contexto, motor de conversación
+├── memory/            recuerdos e historial (almacenamiento atómico)
+├── security/          riesgo, identidad, política, autorizaciones, auditoría, motor
+├── tools/             contrato, registro, router y herramientas de archivos
+├── agents/            perfiles de subagente, delegación y orquestador
+├── integrations/      estado para la píldora del escritorio
+└── interfaces/        terminal y diálogo de confirmación
+tests/                 unit/ · integration/ · security/ · fixtures/
+integracion/           niri/ · quickshell/ · tmux/ · bin/ · instalar.sh
+docs/                  architecture/ · security/ · development/ · research/
+config/                ejemplo de configuración
+```
+
+Más detalle en [docs/architecture/arquitectura.md](docs/architecture/arquitectura.md).
+
+## Pruebas
+
+```bash
+scripts/check.sh
+```
+
+Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 304 pruebas. Ninguna necesita Ollama, red ni
+escribe fuera de directorios temporales. Ver
+[docs/development/desarrollo.md](docs/development/desarrollo.md).
+
+## Integración de escritorio
+
+Opcional. Ver [JARVIS.md](JARVIS.md). El instalador no sobrescribe nada ajeno y tiene modo de
+simulación:
+
+```bash
+integracion/instalar.sh --simular
+```
+
+## Limitaciones conocidas
+
+- **No se ha probado contra un Ollama real en el entorno donde se desarrolló esta versión.** El
+  cliente se prueba contra un servidor HTTP local que imita su API. La fiabilidad con la que
+  `qwen3.5:4b` llama a las herramientas no está medida.
+- **La integración de escritorio no se ha ejecutado**: niri, Quickshell, tmux y Alacritty no
+  estaban disponibles. Se verificó la sintaxis de los scripts y el instalador contra directorios
+  temporales.
+- Las autorizaciones viven en memoria: no sobreviven al proceso.
+- La auditoría detecta cambios en el fichero, pero no protege frente a quien pueda reescribirlo
+  entero (cualquier programa con tu usuario).
+- La cuenta de tokens para recortar el historial es una estimación, no el tokenizador del modelo.
+- Los enlaces simbólicos se rechazan siempre, también los legítimos: una carpeta de tu directorio
+  personal que sea un enlace a otro disco no es accesible.
+- La memoria es una lista de textos; no hay búsqueda semántica.
+- Los subagentes se ejecutan en serie y la calidad del plan depende del modelo.
+- Sin voz, visión, navegación web, shell ni interfaz gráfica propia.
+
+## Documentación
+
+- [Arquitectura](docs/architecture/arquitectura.md)
+- [Seguridad](docs/security/seguridad.md)
+- [Desarrollo](docs/development/desarrollo.md)
+- [Integración de escritorio](JARVIS.md)
+- [Contexto del proyecto](CONTEXTO_JARVIS.md)
+- [Investigaciones](docs/research/)
+- [Avisos de terceros](THIRD_PARTY_NOTICES.md)

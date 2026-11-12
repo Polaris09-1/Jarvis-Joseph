@@ -1,0 +1,38 @@
+# Avisos de terceros
+
+## Código de terceros incorporado
+
+Ninguno. Todo el código de `src/`, `tests/` e `integracion/` es propio de este proyecto.
+
+## Dependencias de ejecución
+
+Se instalan desde PyPI; no se redistribuyen en este repositorio.
+
+| Paquete | Licencia | Uso |
+|---|---|---|
+| [ollama](https://github.com/ollama/ollama-python) | MIT | Cliente del servidor de modelos |
+| [rich](https://github.com/Textualize/rich) | MIT | Salida en terminal |
+| [httpx](https://github.com/encode/httpx) | BSD-3-Clause | Tiempos de espera y errores de transporte |
+| [pydantic](https://github.com/pydantic/pydantic) | MIT | Validación de argumentos de herramientas |
+
+Licencias leídas de los metadatos de las versiones instaladas (ollama 0.6.3, rich 15.0.0,
+httpx 0.28.1, pydantic 2.14.3).
+
+## Ideas de diseño tomadas de otros proyectos
+
+No se ha copiado ni portado código. Se reconocen las ideas, reimplementadas desde cero en Python:
+
+| Idea | Origen | Dónde está aquí |
+|---|---|---|
+| Política de herramientas en la que denegar siempre gana | [OpenClaw](https://github.com/openclaw/openclaw) (MIT) | `security/policy.py` |
+| Aprobación ligada a los argumentos exactos y revalidada antes de ejecutar | OpenClaw | `security/approval.py`, `security/engine.py` |
+| Corte tras tres fallos idénticos de una herramienta | OpenClaw | `agents/orchestrator.py` |
+| Subagentes con sesión propia, sin herramientas de más y que devuelven un resultado | OpenClaw | `agents/` |
+| Agente de solo lectura para tratar contenido no confiable | OpenClaw | perfil `lector` |
+| Resultados de herramientas tratados como datos, no como instrucciones | OpenClaw y `CONTEXTO_JARVIS.md` | `ai/prompts.py` |
+
+Diferencias deliberadas respecto a OpenClaw: aquí se deniega por defecto, la política decide por
+argumentos y recursos (no solo por nombre de herramienta), los subagentes no heredan permisos y
+no existe ejecución de comandos.
+
+Astryx (Meta) se evaluó como posible interfaz y no se usa. Ver `docs/research/`.
