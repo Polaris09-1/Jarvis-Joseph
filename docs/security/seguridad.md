@@ -90,6 +90,22 @@ Todas las operaciones recorren la ruta componente a componente con descriptores 
 | Archivo modificado entre aprobar y escribir | Estado ligado a la autorización, comprobado dos veces |
 | Pérdida de datos al borrar o modificar | Papelera; la versión anterior se conserva |
 
+## Contenido no confiable
+
+Lo que devuelve una herramienta puede contener texto escrito para manipular al modelo. Antes de
+enseñárselo (`ai/untrusted.py`):
+
+- Los tokens especiales de plantillas de chat (`<|im_start|>`, `<|im_end|>`, `<tool_call>`,
+  `[INST]`…) se sustituyen por una forma inofensiva (`[token:im_start]`), para que un archivo no
+  pueda fingir un cambio de turno o un mensaje del sistema.
+- El resultado va entre dos marcas con un identificador aleatorio distinto cada vez, que el
+  contenido no puede adivinar para cerrar el bloque por su cuenta.
+- Lo mismo se aplica a los recuerdos que entran en el prompt y a lo que un subagente pasa al
+  siguiente.
+
+Esto **reduce** la probabilidad de engañar al modelo; no la elimina. La garantía sigue siendo el
+motor de seguridad, que decide con independencia de lo que el modelo crea.
+
 ## Auditoría
 
 `audit/audit.jsonl`: una línea JSON por evento, cada una con el hash de la anterior.
@@ -103,7 +119,8 @@ Si no se puede escribir en la auditoría antes de ejecutar, la operación no se 
 
 | Amenaza | Estado |
 |---|---|
-| Instrucciones maliciosas dentro de un archivo (prompt injection) | **Contenida**: el modelo puede pedir lo que quiera; R4 se deniega y R2/R3 necesitan tu confirmación viendo la operación real |
+| Instrucciones maliciosas dentro de un archivo (prompt injection) | **Contenida**: el contenido se sanea y delimita antes de llegar al modelo y, si aun así lo engaña, R4 se deniega y R2/R3 necesitan tu confirmación viendo la operación real |
+| Archivo con tokens de plantilla de chat que fingen un mensaje del sistema | **Mitigada**: se neutralizan antes de enviarlos al modelo |
 | Petición de herramienta inexistente o con argumentos inventados | **Mitigada**: lista permitida y validación estricta |
 | Inyección de comandos | **No aplica**: no hay shell ni se lanzan procesos con datos del modelo |
 | Salir del directorio personal | **Mitigada**: ver tabla anterior |

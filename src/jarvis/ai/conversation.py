@@ -14,7 +14,6 @@ mensaje del usuario y la respuesta final.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -22,6 +21,7 @@ from typing import Any, Protocol
 from jarvis.ai.context import fit_history
 from jarvis.ai.model_client import ModelClient, ToolCall
 from jarvis.ai.prompts import PromptBuilder
+from jarvis.ai.untrusted import wrap_tool_result
 from jarvis.core.logging import get_logger
 from jarvis.memory.manager import MemoryManager
 
@@ -157,7 +157,7 @@ class ConversationEngine:
                     {
                         "role": "tool",
                         "tool_name": call.name,
-                        "content": json.dumps(result, ensure_ascii=False, default=str),
+                        "content": wrap_tool_result(call.name, result),
                     }
                 )
 

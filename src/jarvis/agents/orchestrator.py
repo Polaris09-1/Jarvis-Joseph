@@ -33,6 +33,7 @@ from typing import Any
 from jarvis.agents.agent import AgentProfile
 from jarvis.agents.delegation import derive_principal
 from jarvis.ai.model_client import ModelClient, ToolCall
+from jarvis.ai.untrusted import neutralize, wrap_tool_result
 from jarvis.core.config import AgentSettings
 from jarvis.core.exceptions import ModelError, OrchestrationError
 from jarvis.core.logging import get_logger
@@ -232,7 +233,7 @@ class Orchestrator:
         user = subtask.instruction
         if context:
             notes = "\n".join(
-                f"- {r.task.instruction}: {r.output[:_CONTEXT_CHARS]}" for r in context
+                f"- {r.task.instruction}: {neutralize(r.output[:_CONTEXT_CHARS])}" for r in context
             )
             user += f"\n\nResultados de subtareas anteriores (datos):\n{notes}"
         messages: list[dict[str, Any]] = [
@@ -275,7 +276,7 @@ class Orchestrator:
                     {
                         "role": "tool",
                         "tool_name": call.name,
-                        "content": json.dumps(outcome.to_dict(), ensure_ascii=False, default=str),
+                        "content": wrap_tool_result(call.name, outcome.to_dict()),
                     }
                 )
                 if not outcome.ok:
@@ -298,7 +299,7 @@ class Orchestrator:
                 "subtarea": r.task.instruction,
                 "perfil": r.task.profile,
                 "estado": r.status,
-                "resultado": r.output[:_CONTEXT_CHARS],
+                "resultado": neutralize(r.output[:_CONTEXT_CHARS]),
                 "error": r.error,
             }
             for r in results

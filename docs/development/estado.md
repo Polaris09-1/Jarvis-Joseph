@@ -17,6 +17,7 @@ entorno real, y lo que no existe todavía.
 | Autorizaciones | Un solo uso; ligadas a usuario, sesión, agente, huella y estado; caducidad y revocación; lotes cerrados | `tests/security/test_engine.py` |
 | Auditoría | Registro encadenado y verificación | `tests/security/test_audit.py` |
 | Acceso a archivos | Descriptores sin seguir enlaces; enlaces duros, montajes, carreras; escritura atómica; papelera | `tests/security/test_safe_fs.py` |
+| Contenido no confiable | Neutralización de tokens de plantilla y envoltorio con identificador aleatorio para resultados de herramientas | `tests/security/test_untrusted.py` |
 | Herramientas | Diez herramientas de archivos a través del router y el motor | `tests/unit/test_router.py`, `tests/integration/test_filesystem_tools.py` |
 | Aplicación | Modelo guionizado → herramientas → confirmación por teclado → disco | `tests/integration/test_application.py` |
 | Subagentes | Perfiles, permisos atenuados, presupuestos, duplicados, fallos | `tests/integration/test_orchestrator.py` |
@@ -24,7 +25,7 @@ entorno real, y lo que no existe todavía.
 | Instalador de escritorio | Simulación, idempotencia, conflictos, copia de seguridad, desinstalación | `tests/integration/test_instalador.py` (HOME temporal) |
 | Diagnóstico | `jarvis --comprobar` | `tests/integration/test_diagnostics.py` |
 
-315 pruebas; pasan en Python 3.11, 3.13 y 3.14.
+330 pruebas; pasan en Python 3.11, 3.13 y 3.14.
 
 ## Implementado pero no verificado en un entorno real
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from datetime import datetime
 
+from jarvis.ai.untrusted import neutralize
 from jarvis.core.config import PersonaSettings
 
 TOOL_RULES = """
@@ -32,7 +33,7 @@ class PromptBuilder:
         """Prompt del sistema con fecha actual y recuerdos del usuario."""
         persona = self._persona
         ahora = self._now().strftime("%A %d de %B de %Y, %H:%M")
-        recuerdos = "\n".join(f"- {texto}" for texto in memories) or "- (nada aún)"
+        recuerdos = "\n".join(f"- {neutralize(texto)}" for texto in memories) or "- (nada aún)"
         prompt = f"""Eres {persona.name}, el asistente personal de tu usuario, inspirado en el Jarvis de Iron Man.
 Personalidad: educado, leal, eficiente, con un humor seco y elegante. Te diriges al usuario como "{persona.address_user_as}".
 Reglas:

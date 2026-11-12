@@ -142,7 +142,7 @@ Más detalle en [docs/architecture/arquitectura.md](docs/architecture/arquitectu
 scripts/check.sh
 ```
 
-Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 315 pruebas. Ninguna necesita Ollama, red ni
+Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 330 pruebas. Ninguna necesita Ollama, red ni
 escribe fuera de directorios temporales. Ver
 [docs/development/desarrollo.md](docs/development/desarrollo.md).
 

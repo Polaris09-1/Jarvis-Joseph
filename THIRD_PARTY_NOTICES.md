@@ -30,6 +30,7 @@ No se ha copiado ni portado código. Se reconocen las ideas, reimplementadas des
 | Subagentes con sesión propia, sin herramientas de más y que devuelven un resultado | OpenClaw | `agents/` |
 | Agente de solo lectura para tratar contenido no confiable | OpenClaw | perfil `lector` |
 | Resultados de herramientas tratados como datos, no como instrucciones | OpenClaw y `CONTEXTO_JARVIS.md` | `ai/prompts.py` |
+| Envoltorio de contenido externo con identificador aleatorio y saneado de tokens especiales de plantillas de chat | OpenClaw (`src/security/external-content.ts`, según `docs/research/`) | `ai/untrusted.py` |
 
 Diferencias deliberadas respecto a OpenClaw: aquí se deniega por defecto, la política decide por
 argumentos y recursos (no solo por nombre de herramienta), los subagentes no heredan permisos y

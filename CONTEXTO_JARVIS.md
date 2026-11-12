@@ -109,7 +109,7 @@ Comando:
     scripts/check.sh
 
 Ejecuta ruff, mypy en modo estricto y pytest. Resultado en la rama `improvement/full-audit`:
-315 pruebas aprobadas en Python 3.11, 3.13 y 3.14.
+330 pruebas aprobadas en Python 3.11, 3.13 y 3.14.
 
 Las 65 pruebas de la versión original se reorganizaron: los comportamientos que protegían siguen
 cubiertos por las pruebas nuevas, ahora a través del motor de seguridad.

@@ -143,11 +143,10 @@ def test_tool_round_trip_and_only_final_answer_is_stored(memory: MemoryManager) 
         "name": "leer_archivo",
         "arguments": {"ruta": "notas.txt"},
     }
-    assert second[-1] == {
-        "role": "tool",
-        "tool_name": "leer_archivo",
-        "content": '{"ok": true, "resultado": "contenido"}',
-    }
+    tool_message = second[-1]
+    assert tool_message["role"] == "tool" and tool_message["tool_name"] == "leer_archivo"
+    assert '{"ok": true, "resultado": "contenido"}' in tool_message["content"]
+    assert tool_message["content"].startswith("<<<RESULTADO id=")
     # Las llamadas y resultados son transitorios: no llegan al historial.
     assert [m.content for m in memory.history()] == ["lee notas.txt", "El archivo dice: contenido."]
 
