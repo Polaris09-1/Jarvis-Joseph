@@ -11,6 +11,7 @@ from rich.console import Console
 
 from jarvis.core.application import build_application
 from jarvis.core.config import load_settings
+from jarvis.core.diagnostics import run_diagnostics
 from jarvis.core.exceptions import ConfigError, JarvisError
 from jarvis.core.logging import configure_logging
 from jarvis.integrations.desktop_status import DesktopStatus
@@ -26,6 +27,11 @@ def _parser() -> argparse.ArgumentParser:
         default="WARNING",
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
         help="nivel del log de aplicación (por stderr, en JSON)",
+    )
+    parser.add_argument(
+        "--comprobar",
+        action="store_true",
+        help="comprueba datos, auditoría, memoria y conexión con el modelo, y termina",
     )
     parser.add_argument(
         "mensaje",
@@ -61,6 +67,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     except JarvisError as exc:
         console.print(f"[red]No se pudo iniciar: {exc}[/]")
         return 1
+
+    if args.comprobar:
+        checks = run_diagnostics(app)
+        for check in checks:
+            mark = "[green]✓[/]" if check.ok else "[red]✗[/]"
+            console.print(f"{mark} [bold]{check.name}[/]: {check.detail}", highlight=False)
+        return 0 if all(check.ok for check in checks) else 1
 
     TerminalUI(app, console).run(" ".join(args.mensaje) or None)
     return 0
