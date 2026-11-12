@@ -67,6 +67,11 @@ class ToolRouter:
         self._registry = registry
         self._engine = engine
 
+    @property
+    def engine(self) -> SecurityEngine:
+        """Motor de seguridad por el que pasan todas las ejecuciones."""
+        return self._engine
+
     def definitions(self, principal: Principal) -> list[dict[str, Any]]:
         """Herramientas que se ofrecen al modelo cuando actúa como ``principal``."""
         return self._registry.definitions(principal)
