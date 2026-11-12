@@ -305,7 +305,12 @@ class SafeRoot:
         return sorted(entries, key=lambda item: item.name.lower())
 
     def walk(
-        self, rel: str, *, skip: Callable[[str], bool] = lambda _: False, max_entries: int = 50_000
+        self,
+        rel: str,
+        *,
+        skip: Callable[[str], bool] = lambda _: False,
+        max_entries: int = 50_000,
+        stop_quietly: bool = False,
     ) -> Iterator[Entry]:
         """Recorre el árbol bajo ``rel`` sin seguir enlaces ni cruzar montajes.
 
@@ -313,7 +318,8 @@ class SafeRoot:
         contenido. Los directorios ilegibles se saltan.
 
         Raises:
-            ToolExecutionError: si se superan ``max_entries`` elementos.
+            ToolExecutionError: si se superan ``max_entries`` elementos, salvo que
+                ``stop_quietly`` sea verdadero; en ese caso el recorrido termina sin más.
         """
         pending = [rel]
         seen = 0
@@ -326,6 +332,8 @@ class SafeRoot:
             for entry in children:
                 seen += 1
                 if seen > max_entries:
+                    if stop_quietly:
+                        return
                     raise ToolExecutionError("El directorio contiene demasiados elementos.")
                 yield entry
                 if entry.is_dir:
@@ -403,6 +411,7 @@ class SafeRoot:
                 fd = os.open(temporary, flags, stat.S_IMODE(info.st_mode), dir_fd=dir_fd)
             except OSError as exc:
                 raise self._error(exc, dir_fd, temporary) from exc
+            backed_up = False
             try:
                 try:
                     self._write_all(fd, data)
@@ -421,11 +430,20 @@ class SafeRoot:
                             dst_dir_fd=backup_fd,
                             follow_symlinks=False,
                         )
+                        backed_up = True
                         os.fsync(backup_fd)
                 os.rename(temporary, name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
             except BaseException as exc:
                 with contextlib.suppress(OSError):
                     os.unlink(temporary, dir_fd=dir_fd)
+                if backed_up and backup_to is not None:
+                    # El original sigue en su sitio: se deshace la copia para que no
+                    # quede con dos enlaces duros (y, por tanto, bloqueado).
+                    with (
+                        contextlib.suppress(OSError, ToolExecutionError, PathSecurityError),
+                        self.open_parent(backup_to) as (backup_fd, backup_name),
+                    ):
+                        os.unlink(backup_name, dir_fd=backup_fd)
                 if isinstance(exc, OSError):
                     raise ToolExecutionError(
                         f"No se pudo escribir el archivo: {exc.strerror}"

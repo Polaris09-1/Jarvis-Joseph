@@ -180,3 +180,16 @@ def test_tarea_command_orchestrates_subagents(tmp_path: Path) -> None:
     assert {e["principal"]["agent"] for e in app.audit.entries()} == {"lector-1"}
     ui.handle_command("/tarea")
     assert "/tarea <texto>" in out.getvalue()  # sin texto, muestra la ayuda
+
+
+def test_data_directory_is_created_private(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    data = home / ".local/share/jarvis"
+    app = build_application(
+        Settings(security=SecuritySettings(root=home), paths=PathSettings(data_dir=data)),
+        model=FakeModel(),
+    )
+    app.audit.record("evento")  # lo primero que se escribe no relaja los permisos
+    assert data.stat().st_mode & 0o777 == 0o700
+    assert (data / "audit").stat().st_mode & 0o777 == 0o700

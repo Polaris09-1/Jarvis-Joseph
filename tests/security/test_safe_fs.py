@@ -389,3 +389,26 @@ def test_replace_keeps_previous_version_in_trash(fs: SafeRoot, trash: Trash, hom
     trash.discard(failed)
     assert (home / "docs/notas.txt").read_bytes() == b"version 2"
     assert [r.id for r in trash.list()] == [record.id]
+
+
+def test_failed_replace_after_backup_leaves_the_original_usable(
+    fs: SafeRoot, trash: Trash, home: Path
+) -> None:
+    """Regresión: si falla el renombrado tras la copia, el original no queda con dos enlaces."""
+    record, backup = trash.reserve_version("docs/notas.txt")
+    with (
+        patch.object(safe_fs.os, "rename", side_effect=OSError(errno.EIO, "fallo")),
+        pytest.raises(ToolExecutionError),
+    ):
+        fs.replace_file("docs/notas.txt", b"nuevo", backup_to=backup)
+    trash.discard(record)
+    assert (home / "docs/notas.txt").stat().st_nlink == 1
+    assert fs.read_bytes("docs/notas.txt", 100) == b"hola mundo"  # sigue siendo legible
+    assert trash.list() == [] and not (home / backup).exists()
+
+
+def test_walk_can_stop_quietly_at_the_limit(fs: SafeRoot, home: Path) -> None:
+    for number in range(30):
+        (home / f"docs/archivo-{number}.txt").write_text("x")
+    partial = list(fs.walk("", max_entries=10, stop_quietly=True))
+    assert len(partial) == 10

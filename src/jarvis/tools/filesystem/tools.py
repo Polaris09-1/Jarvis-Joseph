@@ -49,6 +49,7 @@ class FsContext:
     max_read_bytes: int = 1_000_000
     max_write_bytes: int = 1_000_000
     max_results: int = 200
+    max_scan: int = 200_000
 
 
 class _FsTool(Tool):
@@ -169,7 +170,11 @@ class FindFiles(_FsTool):
         if not self._is_dir(rel):
             raise ToolExecutionError("No es un directorio.")
         found: list[dict[str, str]] = []
-        for entry in self.ctx.root.walk(rel, skip=skip):
+        # Una búsqueda devuelve lo encontrado hasta examinar max_scan elementos; no falla
+        # por que el directorio sea grande.
+        for entry in self.ctx.root.walk(
+            rel, skip=skip, max_entries=self.ctx.max_scan, stop_quietly=True
+        ):
             if needle in entry.name.lower():
                 found.append(self._entry(entry))
                 if len(found) >= limit:

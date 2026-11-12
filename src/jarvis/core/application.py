@@ -91,6 +91,11 @@ def build_application(
     Raises:
         ConfigError: la raíz de seguridad no existe o no es utilizable.
     """
+    try:
+        # Si no existe se crea privado; si ya existe, sus permisos no se tocan.
+        settings.paths.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    except OSError as exc:
+        raise ConfigError(f"paths.data_dir no es utilizable: {exc}") from exc
     memory = MemoryManager(
         settings.paths.memory_file,
         settings.paths.history_file,

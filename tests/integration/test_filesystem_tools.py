@@ -181,6 +181,18 @@ def test_find_files(box: Sandbox) -> None:
     )
 
 
+def test_search_in_a_huge_directory_returns_partial_results_instead_of_failing(
+    tmp_path: Path,
+) -> None:
+    sandbox = Sandbox(tmp_path)
+    for number in range(40):
+        sandbox.write(f"docs/informe-{number:02}.txt", "x")
+    context = sandbox.registry.get("buscar_archivos").ctx  # type: ignore[union-attr]
+    object.__setattr__(context, "max_scan", 15)
+    result = sandbox.call("buscar_archivos", {"termino": "informe", "limite": 200})
+    assert result.ok and 0 < len(result.data) <= 15
+
+
 # === Zonas sensibles y datos propios ===
 
 
