@@ -3,7 +3,6 @@
 
 from jarvis.tools.filesystem import queries as files
 
-
 HERRAMIENTAS = {
     "listar_directorio": {
         "funcion": "listar_directorio",

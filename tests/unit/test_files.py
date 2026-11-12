@@ -173,9 +173,8 @@ class TestOperacionesArchivos(unittest.TestCase):
             files.os,
             "read",
             side_effect=lectura_con_crecimiento,
-        ):
-            with self.assertRaises(ValueError):
-                files.leer_archivo(archivo)
+        ), self.assertRaises(ValueError):
+            files.leer_archivo(archivo)
 
         self.assertTrue(crecimiento_realizado)
 

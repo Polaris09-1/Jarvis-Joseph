@@ -68,7 +68,7 @@ def validar_ruta(ruta):
     except ValueError:
         raise PermissionError(
             "No puedes acceder fuera de tu directorio personal."
-        )
+        ) from None
 
     comprobar_componentes(ruta_relativa.parts)
 
@@ -77,11 +77,11 @@ def validar_ruta(ruta):
         ruta_resuelta = ruta.resolve(strict=True)
         ruta_resuelta.relative_to(HOME)
     except FileNotFoundError:
-        raise FileNotFoundError("La ruta indicada no existe.")
+        raise FileNotFoundError("La ruta indicada no existe.") from None
     except (ValueError, RuntimeError, OSError):
         raise PermissionError(
             "La ruta no es válida o está fuera de tu directorio personal."
-        )
+        ) from None
 
     comprobar_componentes(ruta_resuelta.relative_to(HOME).parts)
 
@@ -217,7 +217,7 @@ def _abrir_archivo_seguro(ruta):
     except ValueError:
         raise PermissionError(
             "No puedes acceder fuera de tu directorio personal."
-        )
+        ) from None
 
     if not relativa.parts or any(
         parte in (".", "..") for parte in relativa.parts
@@ -334,7 +334,7 @@ def leer_archivo(ruta):
             return contenido.decode("utf-8")
 
         except UnicodeDecodeError:
-            raise ValueError("Este archivo no es texto UTF-8 legible.")
+            raise ValueError("Este archivo no es texto UTF-8 legible.") from None
 
     finally:
         os.close(descriptor_archivo)

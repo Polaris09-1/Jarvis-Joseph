@@ -85,7 +85,14 @@ def responder(memoria, texto):
     console.print(f"[bold cyan]{NOMBRE_IA} ›[/] ", end="")
     respuesta = ""
     try:
-        for trozo in ollama.chat(model=MODELO, messages=mensajes, stream=True, think=False, keep_alive="30m", options={"num_ctx": 4096}):
+        for trozo in ollama.chat(
+            model=MODELO,
+            messages=mensajes,
+            stream=True,
+            think=False,
+            keep_alive="30m",
+            options={"num_ctx": 4096},
+        ):
             pedazo = trozo["message"]["content"]
             respuesta += pedazo
             console.print(pedazo, end="", style="cyan", highlight=False)
