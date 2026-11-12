@@ -283,9 +283,7 @@ def _validate(settings: Settings) -> None:
             raise ConfigError(f"ruta de política no válida (debe ser relativa a root): {rel!r}")
 
 
-def load_settings(
-    path: Path | None = None, env: Mapping[str, str] | None = None
-) -> Settings:
+def load_settings(path: Path | None = None, env: Mapping[str, str] | None = None) -> Settings:
     """Carga la configuración.
 
     Si ``path`` es ``None`` se usa ``JARVIS_CONFIG`` o la ruta por defecto; que el
