@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# jarvis-marcador — lo que corre en la terminal de Jarvis hasta que pongas tu programa en ~/jarvis/integracion/jarvis.conf
+# jarvis-marcador — lo que corre en la terminal de Jarvis mientras integracion/jarvis.conf no indique otro programa
 cat <<'TXT'
 
    Jarvis · marcador
 
-   Aquí correrá tu programa. Cámbialo en ~/jarvis/integracion/jarvis.conf (JARVIS_COMANDO).
+   Aquí correrá tu programa. Cámbialo en integracion/jarvis.conf (JARVIS_COMANDO);
+   para lanzar JARVIS: JARVIS_COMANDO="$BIN/jarvis-lanzar"
    Prueba:  jarvis-estado pensando    cambia la píldora (reposo, escuchando, pensando, respondiendo, error)
             jarvis-ocultar            esconde esta terminal; esta shell sigue viva
             exit                      termina la sesión

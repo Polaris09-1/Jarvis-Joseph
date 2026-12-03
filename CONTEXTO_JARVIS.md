@@ -45,116 +45,80 @@ Software:
 
 El desarrollo debe considerar las limitaciones de VRAM y RAM. No asumir que se dispone de hardware de servidor.
 
-## 4. Estado del proyecto original
+## 4. Estado actual del proyecto
 
-El repositorio de referencia contiene una primera implementación funcional:
+> Sección actualizada en la rama `improvement/full-audit`. Describe lo implementado; el detalle
+> está en `README.md`, `docs/architecture/arquitectura.md` y `docs/security/seguridad.md`.
+> La versión original (un único `jarvis.py`, `tools/files.py` y `tools/router.py`) es el commit
+> `86962da`.
 
-    jarvis/
-    ├── .gitignore
-    ├── JARVIS.md
-    ├── jarvis.py
-    ├── integracion/
-    │   ├── barra/
-    │   │   └── PildoraJarvis.qml
-    │   ├── bin/
-    │   ├── instalar.sh
-    │   ├── jarvis.conf
-    │   ├── niri.kdl
-    │   └── tmux.conf
-    ├── tests/
-    │   ├── __init__.py
-    │   ├── test_files.py
-    │   ├── test_jarvis.py
-    │   └── test_router.py
-    └── tools/
-        ├── __init__.py
-        ├── files.py
-        └── router.py
+El código vive en `src/jarvis/`:
+
+    src/jarvis/
+    ├── main.py          arranque
+    ├── core/            configuración, excepciones, logging, composición
+    ├── ai/              cliente de Ollama, prompt, contexto, motor de conversación
+    ├── memory/          recuerdos e historial
+    ├── security/        riesgo R0-R4, política, autorizaciones, auditoría, motor
+    ├── tools/           registro, router y herramientas de archivos
+    ├── agents/          subagentes y orquestador
+    ├── integrations/    estado para la píldora del escritorio
+    └── interfaces/      terminal y confirmación por teclado
 
 ### 4.1. Aplicación principal
 
-El archivo jarvis.py contiene:
-- Integración con Ollama.
-- Conversación mediante streaming.
-- Historial persistente.
-- Memoria JSON.
-- Comandos /recuerda, /memoria, /olvida, /nuevo, /ayuda y /salir.
-- Validación básica de la estructura de memoria.
+- Conversación en streaming con Ollama mediante un cliente propio (tiempos de espera, reintentos,
+  errores diferenciados).
+- Comandos `/recuerda`, `/memoria`, `/olvida`, `/nuevo`, `/tarea`, `/herramientas`, `/auditoria`,
+  `/ayuda` y `/salir`.
+- El ciclo completo de llamadas a herramientas está integrado, con un máximo de tres rondas.
 
-Configuración conocida:
+Configuración por defecto (`~/.config/jarvis/config.toml`, opcional):
 - Modelo: qwen3.5:4b.
-- Nombre: JARVIS.
-- Nombre utilizado para dirigirse al usuario: Señor.
+- Nombre: JARVIS. Tratamiento: Señor.
 - Historial máximo: 30 mensajes.
-- Contexto configurado: 4096 tokens.
-- Memoria: ~/.local/share/jarvis/memoria.json.
-
-El ciclo completo de llamadas a herramientas todavía no está integrado en jarvis.py.
+- Contexto: 4096 tokens.
+- Datos: ~/.local/share/jarvis/ (`recuerdos.json`, `historial.json`, auditoría y papelera).
+  `memoria.json` se importa la primera vez y no se modifica.
 
 ### 4.2. Herramientas de archivos
 
-tools/files.py implementa operaciones controladas:
-- Listar directorios.
-- Buscar archivos.
-- Obtener información de archivos.
-- Leer archivos.
+Diez herramientas: listar, buscar, información, leer, crear, modificar, mover, enviar a la
+papelera, restaurar y listar la papelera.
 
-Incluye medidas de seguridad:
-- Limitar operaciones al directorio HOME.
-- Bloquear directorios sensibles.
-- Bloquear archivos y extensiones protegidos.
-- Rechazar enlaces simbólicos.
-- Rechazar enlaces duros.
-- Limitar lectura a 1 MB.
-- Usar operaciones seguras mediante descriptores de archivo.
-- Rechazar archivos no regulares y binarios.
+Conservan las protecciones de la versión original (límite al directorio personal, directorios y
+nombres protegidos, rechazo de enlaces simbólicos y duros, límite de lectura de 1 MB, descriptores
+de archivo, solo archivos regulares de texto) y las extienden a la escritura.
 
-### 4.3. Router de herramientas
+### 4.3. Router y motor de seguridad
 
-tools/router.py implementa una lista permitida de herramientas.
-
-Valida:
-- Nombre de herramienta.
-- Tipo de argumentos.
-- Argumentos obligatorios.
-- Argumentos adicionales no permitidos.
-- Tipos de datos.
-- Errores de ejecución.
-
-No existe una herramienta de shell arbitraria.
+El router valida nombre y argumentos y entrega cada petición al motor de seguridad, que clasifica
+el riesgo (R0-R4), aplica la política, pide confirmación humana cuando corresponde, revalida antes
+de ejecutar y audita. No existe una herramienta de shell arbitraria.
 
 ### 4.4. Integración de escritorio
 
-La carpeta integracion contiene configuraciones y scripts relacionados con niri, tmux, Quickshell y la interfaz de JARVIS.
-
-Antes de modificar esta integración, estudiar todos sus archivos y sus dependencias.
+`integracion/` está organizada en `niri/`, `quickshell/`, `tmux/` y `bin/`, sin rutas fijas a
+`~/jarvis`. El instalador es idempotente, tiene modo de simulación y solo deshace lo que instaló.
+Ver `JARVIS.md`.
 
 ## 5. Estado de pruebas
 
-El proyecto original y su copia han superado 65 pruebas automatizadas.
+Comando:
 
-Comando utilizado:
+    scripts/check.sh
 
-    ~/jarvis/.venv/bin/python -m unittest discover -s tests -v
+Ejecuta ruff, mypy en modo estricto y pytest. Resultado en la rama `improvement/full-audit`:
+330 pruebas aprobadas en Python 3.11, 3.13 y 3.14.
 
-Resultado:
+Las 65 pruebas de la versión original se reorganizaron: los comportamientos que protegían siguen
+cubiertos por las pruebas nuevas, ahora a través del motor de seguridad.
 
-    Ran 65 tests
-    OK
+No cubierto por pruebas automáticas: un servidor Ollama real con el modelo real, y la integración
+con niri, Quickshell, tmux y Alacritty.
 
-Las pruebas cubren:
-- Validación de rutas.
-- Lectura segura de archivos.
-- Enlaces simbólicos y duros.
-- Directorios y archivos protegidos.
-- Límites de lectura.
-- Memoria JSON.
-- Persistencia del historial.
-- Comandos de JARVIS.
-- Streaming y errores.
-- Validación del router.
-
-Este resultado es una línea base. Toda nueva implementación debe conservar las pruebas existentes cuando corresponda y añadir pruebas para cada nueva capacidad.
+Toda nueva implementación debe conservar las pruebas existentes y añadir pruebas para cada nueva
+capacidad.
 
 ## 6. Tool calling con Ollama
 
@@ -309,8 +273,8 @@ Requisito de discreción social: si el usuario presenta a una persona delante de
 
 Se incluyen dos investigaciones:
 
-- docs/investigaciones/INVESTIGACION_ECOSISTEMA_JARVIS.md
-- docs/investigaciones/INVESTIGACION_ASTRYX_JARVIS.md
+- docs/research/INVESTIGACION_ECOSISTEMA_JARVIS.md
+- docs/research/INVESTIGACION_ASTRYX_JARVIS.md
 
 ### OpenClaw
 
@@ -399,6 +363,11 @@ No modificar el proyecto original sin autorización explícita.
 No ejecutar comandos destructivos ni operaciones Git que alteren el historial sin autorización explícita.
 
 ## 14. Separación de proyectos
+
+> Nota (rama `improvement/full-audit`): por decisión posterior del usuario, la reorganización y el
+> desarrollo descritos en la sección 4 se hicieron en este mismo repositorio, en una rama de
+> trabajo, sin tocar `main` ni el proyecto original en `~/jarvis`. El texto siguiente se conserva
+> como contexto de la decisión inicial.
 
 El código contenido en este repositorio representa una copia de referencia del JARVIS original.
 
