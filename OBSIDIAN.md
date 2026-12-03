@@ -25,8 +25,8 @@ polarjarv/
 ├── Ideas.md                     ← de Joseph (no tocar)
 └── ia/
     ├── resumen.md               ← qué es Jarvis hoy y en qué estado está (se reescribe)
-    ├── arquitectura.md          ← cómo se conectan las piezas (jarvis.py, tools/, integracion/, Ollama)
-    ├── investigaciones/         ← una nota corta por cada archivo de docs/investigaciones/
+    ├── arquitectura.md          ← cómo se conectan las piezas (src/jarvis/, integracion/, Ollama; ver docs/architecture/arquitectura.md)
+    ├── investigaciones/         ← una nota corta por cada archivo de docs/research/
     ├── bitacora/                ← una nota por sesión: AAAA-MM-DD-tema.md
     ├── pendientes.md            ← tareas abiertas con casillas: - [ ] tarea
     └── ultima-sincronizacion.md ← commit del repo que ya se pasó a la bóveda
@@ -38,7 +38,7 @@ Si una carpeta o archivo no existe, créalo.
 
 1. `git pull` en el repo de Jarvis.
 2. Lee `ia/ultima-sincronizacion.md` para saber el último commit ya revisado.
-   Si no existe, es la primera vez: lee `CONTEXTO_JARVIS.md`, `JARVIS.md` y `docs/`.
+   Si no existe, es la primera vez: lee `README.md`, `CONTEXTO_JARVIS.md`, `JARVIS.md` y `docs/` (`architecture/`, `development/`, `security/`, `research/`).
 3. Mira qué cambió desde ese commit: `git log --oneline <commit>..HEAD` y `git diff --stat <commit>..HEAD`.
 4. Actualiza las notas de `ia/` según lo que cambió y escribe una entrada nueva en `ia/bitacora/`.
 5. Guarda el commit actual (`git rev-parse --short HEAD`) en `ia/ultima-sincronizacion.md`.
@@ -47,7 +47,7 @@ Si una carpeta o archivo no existe, créalo.
 ## Cómo escribir las notas
 
 - En español, claro y corto. Son notas para entender el proyecto, no copias del código.
-- **Resume, no copies.** Si algo está en el repo, enlaza la ruta (`tools/router.py`) en vez de pegar el archivo.
+- **Resume, no copies.** Si algo está en el repo, enlaza la ruta (`src/jarvis/tools/router.py`) en vez de pegar el archivo.
 - Para enlazar entre notas usa `[[nombre-de-la-nota]]` (sin `.md`). Ej.: `ver [[arquitectura]]`.
 - Al inicio de cada entrada de bitácora: **qué cambió**, **qué archivos**, **qué quedó pendiente**.
 - Nada de contraseñas, tokens, claves ni contenido de `.env`.
