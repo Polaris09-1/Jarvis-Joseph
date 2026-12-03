@@ -1,0 +1,34 @@
+# Ejemplo de configuración de JARVIS.
+# Copia este fichero a ~/.config/jarvis/config.toml (o indica otro con JARVIS_CONFIG)
+# y cambia solo lo que necesites: todo lo que omitas usa su valor por defecto.
+# Las claves desconocidas se rechazan al arrancar.
+
+[model]
+host = "http://127.0.0.1:11434"
+model = "qwen3.5:4b"
+num_ctx = 4096          # tokens de contexto; súbelo solo si `ollama ps` sigue en "100% GPU"
+timeout_s = 120.0       # espera máxima entre fragmentos de la respuesta
+connect_timeout_s = 5.0
+keep_alive = "30m"      # tiempo que Ollama mantiene el modelo cargado
+think = false
+max_retries = 2         # reintentos si no se pudo conectar (nunca a mitad de respuesta)
+
+[persona]
+name = "JARVIS"
+address_user_as = "Señor"
+
+[conversation]
+max_history_messages = 30
+max_tool_rounds = 3
+
+[security]
+# root = "/home/joseph"         # por defecto, tu directorio personal
+auto_allow_max_risk = "R1"      # "R0" para confirmar también las lecturas de contenido
+grant_ttl_s = 120.0             # caducidad de una confirmación individual
+manifest_ttl_s = 300.0          # caducidad de un lote
+deny_hardlinks = true
+max_read_bytes = 1000000
+max_write_bytes = 1000000
+
+[paths]
+# data_dir = "/home/joseph/.local/share/jarvis"
