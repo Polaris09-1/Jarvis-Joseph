@@ -1,0 +1,17 @@
+# Auditorías de Claude
+
+Carpeta reservada para las auditorías independientes que hace Claude sobre este repositorio.
+Ningún otro proceso ni otra IA escribe aquí, y estas auditorías no modifican código del proyecto.
+
+Reglas de la carpeta:
+
+- Un archivo por auditoría: `AAAA-MM-DD_<objeto-auditado>.md`.
+- Una auditoría publicada no se reescribe. Si se repite tras correcciones, se añade un archivo nuevo
+  que enlaza al anterior.
+- Cada informe indica qué se verificó de verdad y qué no se pudo inspeccionar.
+
+## Índice
+
+| Fecha | Objeto | Veredicto | Informe |
+| --- | --- | --- | --- |
+| 2026-12-03 | PR #2 `integration/full-audit-obsidian` → `main` (a23509e) | No apto todavía; apto con condiciones (A1-A3) | [2026-12-03_PR2_integration-full-audit-obsidian.md](2026-12-03_PR2_integration-full-audit-obsidian.md) |
