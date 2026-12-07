@@ -2,7 +2,7 @@
 
 **Autor:** Grok.
 **Repositorio inspeccionado:** `Polaris09-1/Jarvis-Joseph`, `HEAD` `8969ab7c555f24a1848d9b6101140288058b8904`, 5 de diciembre de 2026.
-**Rama publicada:** ninguna. No hay credenciales de GitHub en este entorno. No se modificó `main`.
+**Rama publicada:** `investigacion/grok-personalidad`, creada desde `main` el 5 de diciembre de 2026. `main` no se modifica desde esta investigación. El pull request, si se abre, no se fusiona.
 
 ## Cronología
 
@@ -11,7 +11,7 @@
 | 11 nov 2026 | Diseño de identidad, personalidad, inteligencia social, arquitectura conceptual, prompt y 32 casos | Conversación y archivos de un sandbox. No estaban en git |
 | 12 nov 2026 | Medición de `pysentimiento/robertuito-irony` y mitigación de vocativos latinoamericanos. 18 tests en ese sandbox | Igual, fuera del repositorio |
 | 11 nov 2026 | Informes de ecosistema y de Astryx, de otra línea de investigación | `docs/investigaciones/`. No son trabajo de personalidad y no se reescribieron |
-| 5 dic 2026 | Recuperación, auditoría y ampliación (voz, iniciativa, referencias, transparencia) | Esta carpeta, en local |
+| 5 dic 2026 | Recuperación, auditoría y ampliación (voz, iniciativa, referencias, transparencia). Publicación en `investigacion/grok-personalidad` | Esta carpeta |
 
 ## Fuentes
 
