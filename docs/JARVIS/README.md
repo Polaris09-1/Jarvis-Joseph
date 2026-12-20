@@ -1,4 +1,4 @@
-# JARVIS · Carpeta del proyecto
+# Friday · Carpeta del proyecto
 
 El código, el panel y los documentos se mantienen en una sola copia del repositorio. Esta carpeta reúne las fuentes históricas y da acceso a las guías vigentes. Las plantillas biométricas, el historial y los pesos descargados permanecen fuera del repositorio. Para consultar este índice desde la barra usa Proyecto y luego `/doc 1`. Busca en el contenido con `/buscar Kalman`.
 
@@ -34,9 +34,9 @@ Los antecedentes son material de consulta. Las versiones, rutas y recomendacione
 
 ## Catálogo del panel
 
-1. [JARVIS](README.md)
+1. [Friday](README.md)
 2. [CONTINUAR EN CODEX](../../CONTINUAR_EN_CODEX.md)
-3. [JARVIS](../../JARVIS.md)
+3. [Panel de Friday](../../JARVIS.md)
 4. [LABORATORIO](../research/LABORATORIO.md)
 5. [estado](../development/estado.md)
 6. [arquitectura](../architecture/arquitectura.md)

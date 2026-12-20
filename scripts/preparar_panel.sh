@@ -23,4 +23,4 @@ if [row["kind"] for row in rows] != ["ready","state","message","done"]:
     sys.exit("El panel no respondió correctamente. No se modifican enlaces.")
 '
 bash integracion/instalar.sh instalar
-echo 'Recarga la barra hola y pulsa la píldora de JARVIS.'
+echo 'Recarga la barra hola y pulsa la píldora de Friday.'

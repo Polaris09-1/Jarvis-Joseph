@@ -1,6 +1,6 @@
-# JARVIS en la barra hola
+# Friday en la barra hola
 
-Pulsa la píldora para desplegar un panel arriba a la derecha. Otro clic, × o Escape lo ocultan. La interfaz conserva los mensajes mientras siga cargada. La barra crea una superficie de Wayland y abre un proceso Python por tuberías al primer uso. No arranca un emulador de terminal ni necesita tmux. El archivo de Niri ya no inicia JARVIS al entrar en la sesión.
+Pulsa la píldora para desplegar un panel arriba a la derecha. Otro clic, × o Escape lo ocultan. La interfaz conserva los mensajes mientras siga cargada. La barra crea una superficie de Wayland y abre un proceso Python por tuberías al primer uso. No arranca un emulador de terminal ni necesita tmux. El archivo de Niri ya no inicia Friday al entrar en la sesión.
 
 ## Preparación en Arch
 
@@ -11,7 +11,7 @@ bash scripts/preparar_panel.sh --simular
 bash scripts/preparar_panel.sh
 ```
 
-El primer comando muestra los enlaces. El segundo repite la simulación, se detiene ante conflictos, prepara .venv-lab, descarga y comprueba unos 132 MB de modelos además de las dependencias, ejecuta una predicción con datos aislados y crea los enlaces. No cambia las radios, no realiza capturas ni inicia Ollama. Recarga la instancia hola tras instalar. Si el escritorio aún utiliza otra copia, consulta [la migración](CONTINUAR_EN_CODEX.md).
+El primer comando muestra los enlaces. El segundo repite la simulación, se detiene ante conflictos, prepara .venv-lab, descarga y comprueba unos 202 MB de modelos además de las dependencias, ejecuta una predicción con datos aislados y crea los enlaces. No cambia las radios, no realiza capturas ni inicia Ollama. Recarga la instancia hola tras instalar. Si el escritorio aún utiliza otra copia, consulta [la migración](CONTINUAR_EN_CODEX.md).
 
 | Ruta que gestiona el instalador | Función |
 |---|---|
@@ -26,6 +26,8 @@ El instalador conserva la exclusión de privacidad en `~/.config/sincronizar-exc
 | Acción | Resultado |
 |---|---|
 | Proyecto · `/buscar Kalman` · `/doc 4 2` | Índice local, coincidencias y página de un documento. El texto se muestra sin ejecutarlo ni enviarlo al modelo |
+| Friday · Hola, Friday | Respuesta local sin servidor de chat. Activa Voz si quieres escucharla |
+| `/llamar` | Tras pulsar Capturar, di «Friday». Se toma una muestra de tres segundos y se descarta. Se busca únicamente el nombre, sin transcribir órdenes ni identificar al hablante |
 | Probar voz · `/lab hablar Buenas tardes, señor.` | Reproduce una frase por la salida elegida en el sistema |
 | Voz activada | Lee las siguientes respuestas de chat. No habilita escucha |
 | Predecir | Selecciona una serie binaria de ejemplo. Sustitúyela o pulsa Enter |
@@ -40,11 +42,17 @@ Las preguntas de autorización usan una respuesta vinculada a la solicitud. Ocul
 
 ## Voz y recursos
 
-El extra voz usa Piper es_MX-ald-medium en CPU. Es una voz sintética en español de México con tono ajustado y tratamiento formal. No reproduce la voz de un actor. Solo se carga al hablar. Omite enlaces y bloques de código y acorta textos extensos. La salida es PCM mono de 16 bits a 19,2 kHz. El reproductor busca pw-play, aplay o paplay. En auriculares Bluetooth, selecciona primero la salida en el escritorio.
+El extra voz usa Piper es_AR-daniela-high en CPU. Es una voz femenina sintética en español de Argentina con tono natural y tratamiento formal. No reproduce la voz de un actor. Solo se carga al hablar. Omite enlaces y bloques de código y acorta textos extensos. La salida es PCM mono de 16 bits a 22,05 kHz. El reproductor busca pw-play, aplay o paplay. En auriculares Bluetooth, selecciona primero la salida en el escritorio.
 
-El filtro de paso alto, la compresión, el retardo corto y el limitador trabajan muestra por muestra. Solo este bucle tiene una versión nativa en Rust, sin dependencias externas ni acceso al hardware. La implementación Python sirve de referencia y respaldo. Para omitir la compilación establece `JARVIS_COMPILAR_RUST=0` al instalar. Los modelos ONNX se descargan fuera del repositorio y se validan con tamaño y SHA-256.
+El filtro de paso alto, la compresión y el limitador trabajan muestra por muestra. Solo este bucle tiene una versión nativa en Rust, sin dependencias externas ni acceso al hardware. La implementación Python sirve de referencia y respaldo. Para omitir la compilación establece `JARVIS_COMPILAR_RUST=0` al instalar. Los modelos ONNX se descargan fuera del repositorio y se validan con tamaño y SHA-256.
 
-Si solo necesitas la voz, ejecuta `bash scripts/preparar_voz.sh`. Prueba la salida con `.venv-lab/bin/jarvis --lab hablar` o exporta explícitamente con `.venv-lab/bin/jarvis --lab hablar "A sus órdenes, señor." --wav > muestra.wav`. La CLI de desarrollo admite `--voz` y `/voz activar`, `/voz desactivar` y `/voz probar`.
+Si solo necesitas la voz, ejecuta `bash scripts/preparar_voz.sh`. Prueba la salida con `.venv-lab/bin/friday --lab hablar` o exporta explícitamente con `.venv-lab/bin/friday --lab hablar "A sus órdenes, señor." --wav > muestra.wav`. La CLI de desarrollo admite `--voz` y `/voz activar`, `/voz desactivar` y `/voz probar`.
+
+## Actualizar una instalación existente
+
+Desde la rama actualizada ejecuta `bash scripts/preparar_panel.sh` y recarga la barra. El paquete se llama friday-joseph y conserva el alias de terminal anterior. Si el TOML especifica JARVIS, se interpreta como Friday sin reescribir el archivo. Los perfiles y recuerdos siguen donde estaban. Los documentos históricos conservan sus autores y su denominación original.
+
+El detector de nombre usa el modelo de palabras clave GigaSpeech en CPU, instalado con el laboratorio. El comando de instalación independiente es `friday --lab instalar-nombre` con el extra sensores. No hay escucha en segundo plano. El detector requiere pruebas con la pronunciación del usuario. No concede permisos ni ejecuta órdenes.
 
 ## Integración y pruebas
 

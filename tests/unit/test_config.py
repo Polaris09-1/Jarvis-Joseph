@@ -27,7 +27,7 @@ def test_defaults_when_default_file_is_missing(tmp_path: Path) -> None:
     # Los valores por defecto son los de la versión original de jarvis.py.
     assert settings.model.num_ctx == 4096
     assert settings.model.keep_alive == "30m"
-    assert settings.persona.name == "JARVIS"
+    assert settings.persona.name == "Friday"
     assert settings.persona.address_user_as == "Señor"
     assert settings.conversation.max_history_messages == 30
     assert settings.paths.data_dir.name == "jarvis"
@@ -109,3 +109,14 @@ def test_json_logging_includes_extra_fields() -> None:
     assert record["tool"] == "fs_read"
     assert record["logger"] == "jarvis.prueba"
     logging.getLogger("jarvis").handlers.clear()
+
+
+def test_migrate_jarvis_only_in_memory(tmp_path: Path) -> None:
+    source = '[persona]\nname = "JARVIS"\naddress_user_as = "Joseph"\n'
+    path = write(tmp_path, source)
+    config = load_settings(path, env={})
+    assert config.persona.name == "Friday"
+    assert config.persona.address_user_as == "Joseph"
+    assert path.read_text() == source
+    path.write_text(source.replace("JARVIS", "Polar"))
+    assert load_settings(path, env={}).persona.name == "Polar"

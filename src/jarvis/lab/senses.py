@@ -61,20 +61,30 @@ def voice_features(samples: Any, rate: int, directory: Path) -> Vector:
     return unit(extractor.compute(stream))
 
 
-def microphone(directory: Path, index: int | None) -> Vector:
+def record(index: int | None, seconds: int) -> tuple[Any, int]:
     sd = importlib.import_module("sounddevice")
     rate = int(sd.query_devices(index, "input")["default_samplerate"])
     if rate < 16000 or rate > 192000:
         raise ValueError("Selecciona una entrada de 16 a 192 kHz.")
     with sd.InputStream(device=index, samplerate=rate, channels=1, dtype="float32") as stream:
-        samples, overflow = stream.read(4 * rate)
+        samples, overflow = stream.read(seconds * rate)
     if overflow:
         raise ValueError("Pérdida de audio. Repite la toma.")
+    return samples, rate
+
+
+def microphone(directory: Path, index: int | None) -> Vector:
+    samples, rate = record(index, 4)
     return voice_features(samples, rate, directory)
 
 
 def _worker(sender: Any, directory: Path, kind: str, index: int | None) -> None:
     try:
+        if kind == "nombre":
+            from .call_name import listen
+
+            sender.send(listen(directory))
+            return
         value = camera(directory, index or 0) if kind == "cara" else microphone(directory, index)
         sender.send(value)
     except ValueError as exc:
@@ -87,7 +97,7 @@ def _worker(sender: Any, directory: Path, kind: str, index: int | None) -> None:
         sender.close()
 
 
-def capture(directory: Path, kind: str, index: int | None) -> Vector:
+def _sample(directory: Path, kind: str, index: int | None) -> Vector | bool:
     """Un proceso efímero por muestra permite cortar controladores bloqueados."""
     ctx = mp.get_context("spawn")
     reader, sender = ctx.Pipe(duplex=False)
@@ -100,6 +110,8 @@ def capture(directory: Path, kind: str, index: int | None) -> Vector:
         result = reader.recv()
         if isinstance(result, str):
             raise ValueError(result)
+        if isinstance(result, bool):
+            return result
         return unit(result)
     finally:
         reader.close()
@@ -108,3 +120,16 @@ def capture(directory: Path, kind: str, index: int | None) -> Vector:
             process.kill()
             process.join()
         process.close()
+
+
+def capture(directory: Path, kind: str, index: int | None) -> Vector:
+    if kind not in ("cara", "voz"):
+        raise ValueError("Modalidad desconocida.")
+    result = _sample(directory, kind, index)
+    if isinstance(result, bool):
+        raise ValueError("Muestra no válida.")
+    return result
+
+
+def hear_name(directory: Path) -> bool:
+    return _sample(directory, "nombre", None) is True

@@ -81,7 +81,7 @@ def test_profile_cancel_before_capture(tmp_path):
 
 
 def test_spoken():
-    assert speech.spoken("Jarvis 60°C `x` https://test.test") == "Yárvis 60 grados Celsius"
+    assert speech.spoken("Friday 60°C `x` https://test.test") == "Fráidei 60 grados Celsius"
     assert not speech.spoken("```python\nprint('oculto')\n```")
     assert len(speech.spoken("x" * 800)) <= 420
 
@@ -142,3 +142,77 @@ def test_project_reader(tmp_path):
 def test_invalid_doc_id(tmp_path, name):
     rows = run(make_app(tmp_path), request("/doc " + name))
     assert rows[-2]["kind"] == "error"
+
+
+@pytest.mark.parametrize("word", ["Friday", "¡Hola, Friday!", "oye friday"])
+def test_new_name_without_server(tmp_path, word):
+    app = make_app(tmp_path)
+    rows = run(app, request(word))
+    assert any(r["kind"] == "delta" and "Aquí estoy" in r["text"] for r in rows)
+    assert not app.model.calls
+
+
+def test_old_name_is_not_a_call(tmp_path):
+    app = make_app(tmp_path, "Conversación normal.")
+    run(app, request("Jarvis"))
+    assert len(app.model.calls) == 1
+
+
+def test_no_audio_on_cancel(tmp_path):
+    with patch("jarvis.lab.senses.hear_name") as listen:
+        rows = run(make_app(tmp_path), request("/llamar"))
+    assert rows[2]["kind"] == "capture"
+    listen.assert_not_called()
+
+
+@pytest.mark.parametrize("detected", [True, False])
+def test_spoken_call(tmp_path, detected):
+    app = make_app(tmp_path)
+    reply = json.dumps(dict(kind="reply", token="one", text="capturar")) + "\n"
+    with (
+        patch("jarvis.interfaces.panel.secrets.token_hex", return_value="one"),
+        patch("jarvis.lab.senses.hear_name", return_value=detected) as listen,
+        patch.object(speech.Speaker, "say") as say,
+    ):
+        rows = run(app, request("/llamar", True) + reply)
+    listen.assert_called_once()
+    assert say.call_count == int(detected)
+    assert any(r["kind"] == "delta" for r in rows) == detected
+    assert not app.model.calls
+
+
+def test_detector_rejects_other_names():
+    from unittest.mock import Mock
+
+    from jarvis.lab.call_name import matches
+
+    for word in ["JARVIS", "", "FRIDAY"]:
+        model = Mock()
+        model.is_ready.side_effect = [True, False]
+        model.get_result.return_value = word
+        assert matches(model, 16000, []) == (word == "FRIDAY")
+
+
+def test_bundle_verifies_before_installing(tmp_path):
+    import hashlib
+    import tarfile
+
+    from jarvis.lab.storage import bundle
+
+    def download(path, *args):
+        with tarfile.open(path, "w:bz2") as archive:
+            for name in ("voice/../escape", "voice/file"):
+                info = tarfile.TarInfo(name)
+                info.size = 3
+                archive.addfile(info, io.BytesIO(b"PCM"))
+
+    args = (tmp_path, ("unused", "", 0), "voice")
+    digest = hashlib.sha256(b"PCM").hexdigest()
+    with patch("jarvis.lab.storage.verified_file", side_effect=download):
+        with pytest.raises(ValueError):
+            bundle(*args, {"file": ("incorrect", 3)}, True, "test")
+        assert not (tmp_path / "file").exists()
+        bundle(*args, {"file": (digest, 3)}, True, "test")
+        bundle(*args, {"file": (digest, 3)}, False, "test")
+    assert (tmp_path / "file").read_bytes() == b"PCM"
+    assert not (tmp_path / "escape").exists()

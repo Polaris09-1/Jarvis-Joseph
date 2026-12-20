@@ -18,8 +18,9 @@ from . import identity, links, probability, senses, storage
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="jarvis --lab", description="Laboratorio local de JARVIS")
+    p = argparse.ArgumentParser(prog="friday --lab", description="Laboratorio local de Friday")
     sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("instalar-nombre", help="Instalar el detector del nombre Friday")
     sub.add_parser("instalar-voz", help="Descargar y verificar la voz en español")
     talk = sub.add_parser("hablar", help="Sintetizar una frase sin Ollama")
     talk.add_argument("texto", nargs="*")
@@ -159,6 +160,13 @@ def profiles(
 
 
 def execute(args: argparse.Namespace, root: Path) -> None:
+    if args.cmd == "instalar-nombre":
+        from . import call_name
+
+        with storage.locked(storage.private(root)):
+            call_name.files(root / "laboratorio", download=True)
+        print("Detector de Friday verificado.")
+        return
     if args.cmd in ("instalar-voz", "hablar"):
         from . import speech
 

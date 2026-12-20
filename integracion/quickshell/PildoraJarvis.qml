@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Píldora de Jarvis para la barra (extra privado de "hola"): la barra carga cada .qml de
+// Píldora de Friday para la barra (extra privado de "hola"): la barra carga cada .qml de
 // ~/.local/share/hola/extras, y PildoraJarvis.qml ahí es un enlace a este archivo. Sin el enlace, no hay píldora.
 // Interfaz integrada: una red de nodos y conexiones con colores de matugen y cinco estados visuales.
 //   Cambiar el estado:  qs -c hola ipc call jarvis estado <reposo|escuchando|pensando|respondiendo|error>
@@ -263,7 +263,7 @@ Rectangle {
         anchors.left: red.right
         anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
-        text: j.encima ? "Jarvis · " + j.nombres[j.estado] : "Jarvis"
+        text: j.encima ? "Friday · " + j.nombres[j.estado] : "Friday"
         font.family: j.s ? j.s.fuente : "sans-serif"
         font.pixelSize: 12
         font.bold: true

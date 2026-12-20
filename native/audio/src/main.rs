@@ -1,25 +1,21 @@
-//! Filtro local de PCM s16le mono a 19,2 kHz. Sin red ni acceso a dispositivos.
+//! Filtro local de PCM s16le mono a 22,05 kHz. Sin red ni acceso a dispositivos.
 #![forbid(unsafe_code)]
 use std::io::{self, Read, Write};
 
-const LIMIT: usize = 19200 * 2 * 90;
+const LIMIT: usize = 22050 * 2 * 90;
 
 fn process(data: &mut [u8]) -> io::Result<()> {
     if data.len() > LIMIT || data.len() % 2 != 0 {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "PCM inválido"));
     }
     let (mut prev, mut high, mut envelope): (f64, f64, f64) = (0., 0., 0.);
-    let mut delay = [0.; 269];
-    for (i, pair) in data.chunks_exact_mut(2).enumerate() {
+    for pair in data.chunks_exact_mut(2) {
         let x = i16::from_le_bytes([pair[0], pair[1]]) as f64 / 32768.;
         high = x - prev + 0.982 * high;
         prev = x;
         envelope = high.abs().max(envelope * 0.99945);
         let current = high * 1.55 / (1. + 0.85 * envelope);
-        let pos = i % delay.len();
-        let mixed = current + 0.055 * delay[pos];
-        delay[pos] = current;
-        let result = (mixed.clamp(-0.93, 0.93) * 32767.) as i16;
+        let result = (current.clamp(-0.93, 0.93) * 32767.) as i16;
         pair.copy_from_slice(&result.to_le_bytes());
     }
     Ok(())

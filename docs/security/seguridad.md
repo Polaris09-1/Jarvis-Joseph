@@ -31,7 +31,7 @@ El alcance es `security.root` (por defecto, tu directorio personal). Dentro de �
 |---|---|---|
 | Nombres protegidos, en cualquier nivel y sin distinguir mayúsculas | `.ssh`, `.gnupg`, `.aws`, `.azure`, `.kube`, `.git`, `.cache`, `.venv`, `node_modules`, `.env`, `.env.*`, `id_rsa`, `id_ed25519`, nombres que contienen `credentials` o `secret`, `*.pem`, `*.key`, `*.p12`, `*.pfx` | R4 |
 | Rutas protegidas | `.password-store`, `.pki`, `.netrc`, `.git-credentials`, `.config/gh`, `.local/share/keyrings`, perfiles de Firefox, Chromium, Chrome y Brave | R4 |
-| Datos de JARVIS | auditoría, memoria, papelera | R4 |
+| Datos de Friday | auditoría, memoria, papelera | R4 |
 | Zonas sensibles | `.config`, `.local`, `.bashrc`, `.profile`, `.zshrc` | R3 como mínimo, también para leer |
 | Carpetas que contienen algo de lo anterior | mover o retirar `.config`, `.local` o la raíz | R4 |
 
@@ -130,7 +130,7 @@ Si no se puede escribir en la auditoría antes de ejecutar, la operación no se 
 | Manipulación de la memoria por el modelo | **No aplica hoy**: el modelo no tiene herramientas de memoria |
 | Exfiltración por red | **No aplica hoy**: no hay herramientas de red |
 | Fatiga de confirmación (aprobar sin leer) | **Parcial**: la confirmación muestra la operación exacta y R3 exige una palabra; depende de ti |
-| Otro programa con tu usuario | **Fuera de alcance**: puede leer tus archivos, reescribir la auditoría o modificar el propio JARVIS |
+| Otro programa con tu usuario | **Fuera de alcance**: puede leer tus archivos, reescribir la auditoría o modificar el código de Friday |
 | Otro proceso que cambie el contenido de un archivo a la vez | **Parcial**: no puede redirigir la operación fuera del alcance; sí puede hacerla fallar o cambiar lo que se lee |
 | Contenido sensible en un archivo con nombre inocente | **Fuera de alcance**: la protección es por ruta y nombre, no por contenido |
 | El modelo miente sobre lo que hizo | **Parcial**: la interfaz muestra cada herramienta usada y sus errores; la auditoría es la fuente fiable |
@@ -138,5 +138,5 @@ Si no se puede escribir en la auditoría antes de ejecutar, la operación no se 
 
 ## Qué no es esto
 
-No es un sandbox del sistema operativo. JARVIS corre con tu usuario; las garantías descritas son
-sobre lo que **JARVIS** hace a petición del modelo, no sobre lo que otro software pueda hacer.
+No es un sandbox del sistema operativo. Friday corre con tu usuario; las garantías descritas son
+sobre lo que **Friday** hace a petición del modelo, no sobre lo que otro software pueda hacer.

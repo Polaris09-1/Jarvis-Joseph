@@ -27,8 +27,10 @@ entorno real, y lo que no existe todavía.
 | Laboratorio | Beta, Markov, Kalman, Wilson, captura, perfiles y conexiones | `tests/unit/test_lab.py` y pruebas de integración |
 | Panel y voz | Consultas, catálogo, consentimiento, flujo de chat, filtro y salida WAV | `tests/unit/test_panel.py` y Cargo |
 
-394 pruebas en Linux con Python 3.12 y 3.14. Los periféricos se simulan.
+404 pruebas en Linux con Python 3.12. Los periféricos se simulan.
 Las pruebas con modelos reales se documentan aparte en el laboratorio.
+
+El nombre Friday se probó por texto con Qt. El detector de voz se comprobó con entradas simuladas. Ver [validación pendiente](../../CONTINUAR_EN_CODEX.md).
 
 ## Implementado pero no verificado en un entorno real
 
@@ -40,7 +42,7 @@ Las pruebas con modelos reales se documentan aparte en el laboratorio.
 | Píldora de Quickshell con las rutas nuevas | Sin Quickshell | `integracion/instalar.sh --simular`, luego instalar y reiniciar la barra |
 | Ausencia de terminal al iniciar Niri (`niri/jarvis.kdl`) | Sin niri | `niri validate` tras instalar |
 | Foco de la superficie y selector de ventanas | Qt probado fuera de Wayland | Clic, Escape y alternar ventanas |
-| Cambio de estado de la píldora desde JARVIS | Solo se comprobó que el fichero se escribe | Conversar con la píldora visible |
+| Cambio de estado de la píldora desde Friday | Solo se comprobó que el fichero se escribe | Conversar con la píldora visible |
 
 ## No implementado
 

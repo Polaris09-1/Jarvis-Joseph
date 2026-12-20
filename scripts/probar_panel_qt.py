@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as data:
             assert first["kind"] == "ready"
             receive(first)
             shot("inicio")
-            for text in ("/lab eventos 110101", "/olvida"):
+            for text in ("Friday", "/lab eventos 110101", "/olvida"):
                 edit.setProperty("text", text)
                 QTest.keyClick(view, Qt.Key_Return)
                 assert sent and json.loads(sent[0])["text"] == text
@@ -61,6 +61,8 @@ with tempfile.TemporaryDirectory() as data:
                     row = json.loads(child.stdout.readline())
                     receive(row)
                     assert row["kind"] != "error", row
+                    if text == "Friday" and row["kind"] == "delta":
+                        assert "Aquí estoy" in row["text"]
                     if row["kind"] == "message":
                         assert "62,5 %" in row["text"]
                     if row["kind"] == "confirm":
@@ -71,6 +73,8 @@ with tempfile.TemporaryDirectory() as data:
                     if row["kind"] == "done":
                         break
                 assert not panel.property("busy")
+                if text == "Friday":
+                    shot("Friday")
                 if text.startswith("/lab"):
                     shot("prediccion")
             QTest.keyClick(view, Qt.Key_Escape)

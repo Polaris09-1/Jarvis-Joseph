@@ -14,6 +14,7 @@ mensaje del usuario y la respuesta final.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -106,6 +107,11 @@ class ConversationEngine:
         Si el modelo falla (:class:`jarvis.core.exceptions.ModelError`), la
         excepción se propaga y **no** se guarda nada en el historial.
         """
+        if re.fullmatch(r"[¿¡]?(?:(?:oye|hola)[ ,]+)?friday[.!?,]*", user_text.strip(), re.I):
+            reply = "Aquí estoy, señor. ¿En qué puedo ayudarle?"
+            yield TextDelta(reply)
+            yield Completed(reply)
+            return
         definitions = list(self._tools.definitions()) if self._tools else []
         memories = [record.text for record in self._memory.recall()]
         system = self._prompts.system_prompt(memories, with_tools=bool(definitions))

@@ -53,6 +53,8 @@ CATALOG = (
 
 
 def title(name: str) -> str:
+    if name in ("docs/JARVIS/README.md", "JARVIS.md"):
+        return "Friday" if name.endswith("README.md") else "Panel de Friday"
     path = Path(name)
     label = path.stem if path.stem != "README" else path.parent.name or "Guía general"
     return label.replace("_", " ")

@@ -149,7 +149,7 @@ class PathSettings:
 class PersonaSettings:
     """Cómo se presenta el asistente."""
 
-    name: str = "JARVIS"
+    name: str = "Friday"
     address_user_as: str = "Señor"
 
 
@@ -319,6 +319,11 @@ def load_settings(path: Path | None = None, env: Mapping[str, str] | None = None
     host = data.get("model", {}).get("host") if isinstance(data.get("model"), dict) else None
     if isinstance(host, str) and host and "://" not in host:
         data["model"]["host"] = f"http://{host}"
+
+    # Conserva las preferencias personales de instalaciones anteriores.
+    persona = data.get("persona")
+    if isinstance(persona, dict) and str(persona.get("name")).strip().casefold() == "jarvis":
+        persona["name"] = "Friday"
 
     settings = _build(Settings, data, "config")
     _validate(settings)

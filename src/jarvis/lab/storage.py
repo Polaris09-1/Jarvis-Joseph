@@ -75,9 +75,7 @@ def model(directory: Path, key: str, download: bool = False) -> str:
     return verified_file(directory / (key + ".onnx"), MODELS[key], download, "modelos")
 
 
-def verified_file(
-    path: Path, spec: tuple[str, str, int], download: bool, command: str
-) -> str:
+def verified_file(path: Path, spec: tuple[str, str, int], download: bool, command: str) -> str:
     url, expected, size = spec
     key = path.name
     if path.is_symlink():
@@ -133,3 +131,58 @@ def write(path: Path, password: str, people: Gallery) -> None:
     salt = os.urandom(16)
     packed = json.dumps(people, allow_nan=False).encode()
     atomic(path, b"JLB1" + salt + crypt(password, salt, packed, decrypt=False))
+
+
+def bundle(
+    directory: Path,
+    archive: tuple[str, str, int],
+    prefix: str,
+    members: dict[str, tuple[str, int]],
+    download: bool,
+    command: str,
+) -> None:
+    """Instala solo los archivos previstos de una distribución verificada."""
+    import tarfile
+
+    def valid() -> bool:
+        for name, (digest, size) in members.items():
+            file = directory / name
+            if file.is_symlink():
+                raise ValueError("Enlace simbólico en el almacén de modelos.")
+            if not file.is_file() or file.stat().st_size != size:
+                return False
+            with file.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                    return False
+        return True
+
+    if valid():
+        return
+    if not download:
+        raise ValueError(f"Faltan archivos verificados. Ejecuta «friday --lab {command}».")
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        compressed = Path(tmp) / "model.tar.bz2"
+        verified_file(compressed, archive, True, command)
+        pending = {f"{prefix}/{name}": name for name in members}
+        with tarfile.open(compressed, mode="r|bz2") as tar:
+            for member in tar:
+                name = pending.pop(member.name, None)
+                if name is None:
+                    continue
+                digest, size = members[name]
+                if not member.isfile() or member.size != size:
+                    raise ValueError(f"Archivo inválido en la descarga de {name}.")
+                source = tar.extractfile(member)
+                if source is None:
+                    raise ValueError(f"No se pudo leer {name}.")
+                with source:
+                    data = source.read(size + 1)
+                if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                    raise ValueError(f"No se verificó {name}.")
+                atomic(Path(tmp) / name, data)
+                if not pending:
+                    break
+        if pending:
+            raise ValueError("La descarga está incompleta.")
+        for name in members:
+            (Path(tmp) / name).replace(directory / name)

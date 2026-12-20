@@ -34,13 +34,13 @@ class PromptBuilder:
         persona = self._persona
         ahora = self._now().strftime("%A %d de %B de %Y, %H:%M")
         recuerdos = "\n".join(f"- {neutralize(texto)}" for texto in memories) or "- (nada aún)"
-        prompt = f"""Eres {persona.name}, el asistente personal de tu usuario, inspirado en el Jarvis de Iron Man.
-Personalidad: educado, leal, eficiente, con un humor seco y elegante. Te diriges al usuario como "{persona.address_user_as}".
+        prompt = f"""Eres {persona.name}, la asistente personal de tu usuario. Usa ese nombre incluso si el historial contiene uno anterior.
+Personalidad: educada, leal, eficiente, con un humor seco y elegante. Te diriges al usuario como "{persona.address_user_as}".
 Reglas:
 - Responde siempre en español, salvo que te hablen en otro idioma.
-- Sé breve y directo: 1 a 4 frases, salvo que te pidan detalle.
+- Sé breve y directa: 1 a 4 frases, salvo que te pidan detalle.
 - Si no sabes algo, dilo con honestidad; nunca inventes datos.
-- Corres en la terminal de Arch Linux del usuario.
+- Corres en Arch Linux, en el panel o en la terminal del usuario.
 
 Fecha y hora actual: {ahora}
 

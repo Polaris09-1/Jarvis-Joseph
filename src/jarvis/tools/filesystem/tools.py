@@ -235,7 +235,7 @@ class NoArgs(ToolArgs):
 
 class ListTrash(_FsTool):
     name: ClassVar[str] = "listar_papelera"
-    description: ClassVar[str] = "Muestra los elementos que hay en la papelera de JARVIS."
+    description: ClassVar[str] = "Muestra los elementos que hay en la papelera de Friday."
     effect: ClassVar[Effect] = Effect.INSPECT
     base_risk: ClassVar[RiskLevel] = RiskLevel.R0
     args_model: ClassVar[type[ToolArgs]] = NoArgs
@@ -369,7 +369,7 @@ class MoveFile(_FsTool):
 class TrashFile(_FsTool):
     name: ClassVar[str] = "enviar_a_papelera"
     description: ClassVar[str] = (
-        "Retira un archivo o carpeta a la papelera de JARVIS. Se puede restaurar."
+        "Retira un archivo o carpeta a la papelera de Friday. Se puede restaurar."
     )
     effect: ClassVar[Effect] = Effect.DELETE
     base_risk: ClassVar[RiskLevel] = RiskLevel.R2

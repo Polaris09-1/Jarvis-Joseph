@@ -17,10 +17,11 @@ from jarvis.core.application import Application, build_application
 from jarvis.core.config import load_settings
 from jarvis.core.exceptions import JarvisError, ModelUnavailableError
 from jarvis.interfaces import project_docs
-from jarvis.lab import cli, links, speech, storage
+from jarvis.lab import cli, links, senses, speech, storage
 from jarvis.security.approval import ApprovalRequest, Manifest
 
 HELP = """Escribe para conversar con el modelo configurado. Comandos locales:
+ /llamar  ·  Di Friday tras confirmar una toma de 3 segundos.
  /proyecto  ·  /buscar Kalman  ·  /doc 1
  /lab hablar Buenas noches, señor.
  /lab eventos 110101
@@ -158,6 +159,19 @@ class Bridge:
         if not voice:
             self.speaker = None
         cmd, _, arg = query.partition(" ")
+        if cmd == "/llamar":
+            detail = (
+                "¿Activar el micrófono durante 3 segundos? Al pulsar Capturar, "
+                "di Friday. No se guarda audio ni se autorizan acciones."
+            )
+            if self.prompt("capture", detail) != "capturar":
+                raise EOFError
+            self.send("state", "escuchando")
+            if not senses.hear_name(storage.private(app.settings.paths.data_dir)):
+                self.send("notice", "No detecté el nombre Friday.")
+                return
+            query = "Friday"
+            cmd = query
         if cmd == "/lab":
             self.lab(app, arg)
             return

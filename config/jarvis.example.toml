@@ -1,4 +1,4 @@
-# Ejemplo de configuración de JARVIS.
+# Ejemplo de configuración de Friday.
 # Copia este fichero a ~/.config/jarvis/config.toml (o indica otro con JARVIS_CONFIG)
 # y cambia solo lo que necesites: todo lo que omitas usa su valor por defecto.
 # Las claves desconocidas se rechazan al arrancar.
@@ -14,7 +14,7 @@ think = false
 max_retries = 2         # reintentos si no se pudo conectar (nunca a mitad de respuesta)
 
 [persona]
-name = "JARVIS"
+name = "Friday"
 address_user_as = "Señor"
 
 [conversation]

@@ -1,4 +1,8 @@
-# JARVIS
+# Friday
+
+La asistente se llama **Friday**. Escribe «Friday» para llamarla sin servidor de chat. Para probar su voz femenina en español argentino pulsa **Probar voz**. Con `/llamar` y una confirmación puedes probar el detector de nombre durante tres segundos.
+
+Se conservan las rutas de datos y el alias `jarvis` para que sigan funcionando los perfiles, la memoria y los enlaces de instalaciones anteriores. El comando principal es `friday`.
 
 [Proyecto y catálogo](docs/JARVIS/README.md) · [Continuar en Codex](CONTINUAR_EN_CODEX.md) · [Panel y voz](JARVIS.md)
 
@@ -14,7 +18,7 @@ hace falta y deja registro de todo.
 > Funciona bajo demanda sin arrancar el servidor Ollama. Falta validar los periféricos físicos.
 >
 > Para prepararlo en una copia de esta rama ejecuta `bash scripts/preparar_lab.sh`.
-> Después prueba `.venv-lab/bin/jarvis --lab eventos 101101`.
+> Después prueba `.venv-lab/bin/friday --lab eventos 101101`.
 
 ## Qué hace hoy
 
@@ -29,7 +33,7 @@ hace falta y deja registro de todo.
 ## Requisitos
 
 - Linux. Se usan llamadas propias de Linux (`O_NOFOLLOW`, `renameat2`, `flock`).
-- Python 3.11 o superior. Esta entrega se probó en Python 3.12 y 3.14.
+- Python 3.11 o superior. Esta entrega se probó en Python 3.12.
 - Solo para el chat generativo, Ollama en marcha con el modelo descargado, por ejemplo `ollama pull qwen3.5:4b`.
 
 ## Instalación
@@ -48,11 +52,11 @@ Dependencias de ejecución: `ollama`, `rich`, `httpx` y `pydantic` (las dos últ
 ## Uso
 
 ```bash
-.venv/bin/jarvis
+.venv/bin/friday
 ```
 
 ```bash
-.venv/bin/jarvis "¿qué hay en mi carpeta Documentos?"
+.venv/bin/friday "¿qué hay en mi carpeta Documentos?"
 ```
 
 También `python -m jarvis`. Con un mensaje como argumento, responde y termina.
@@ -60,7 +64,7 @@ También `python -m jarvis`. Con un mensaje como argumento, responde y termina.
 Antes del primer uso, comprueba el entorno:
 
 ```bash
-.venv/bin/jarvis --comprobar
+.venv/bin/friday --comprobar
 ```
 
 Revisa el directorio de datos, la auditoría, la memoria y la conexión con Ollama y, si responde,
@@ -86,7 +90,7 @@ Termina con código 0 si todo está bien y 1 si algo falla.
 | `listar_directorio` | R0 | no | Lista un directorio |
 | `buscar_archivos` | R0 | no | Busca por nombre |
 | `informacion_archivo` | R0 | no | Nombre, extensión y tamaño |
-| `listar_papelera` | R0 | no | Elementos en la papelera de JARVIS |
+| `listar_papelera` | R0 | no | Elementos en la papelera de Friday |
 | `leer_archivo` | R1 | no | Lee texto UTF-8 (límite de tamaño) |
 | `crear_archivo` | R2 | sí | Crea un archivo; nunca sobrescribe |
 | `modificar_archivo` | R2 | sí | Sustituye el contenido; guarda la versión anterior en la papelera |
@@ -96,7 +100,7 @@ Termina con código 0 si todo está bien y 1 si algo falla.
 
 La ruta puede subir el riesgo: `.config`, `.local` y los ficheros de arranque del shell son R3
 también para leer; claves, credenciales, `.env`, `.git`, perfiles de navegador y los datos de
-JARVIS son R4 (prohibido, no se puede aprobar). No hay herramienta de shell ni de borrado
+Friday son R4 (prohibido, no se puede aprobar). No hay herramienta de shell ni de borrado
 definitivo. Detalle en [docs/security/seguridad.md](docs/security/seguridad.md).
 
 ## Configuración
@@ -150,7 +154,7 @@ Más detalle en [docs/architecture/arquitectura.md](docs/architecture/arquitectu
 scripts/check.sh
 ```
 
-Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 394 pruebas. Ninguna necesita Ollama, red ni
+Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 404 pruebas. Ninguna necesita Ollama, red ni
 escribe fuera de directorios temporales. Ver
 [docs/development/desarrollo.md](docs/development/desarrollo.md).
 

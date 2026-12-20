@@ -15,7 +15,7 @@ from jarvis.core.logging import configure_logging
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="jarvis", description="Asistente personal local.")
+    parser = argparse.ArgumentParser(prog="friday", description="Asistente personal local.")
     parser.add_argument("--voz", action="store_true", help="leer respuestas en voz alta")
     parser.add_argument("--config", type=Path, help="fichero de configuración TOML")
     parser.add_argument(
@@ -41,7 +41,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Ejecuta JARVIS. Devuelve el código de salida del proceso."""
+    """Ejecuta Friday. Devuelve el código de salida del proceso."""
     args = _parser().parse_args(sys.argv[1:] if argv is None else argv)
     configure_logging(args.log_level)
     console = Console()

@@ -176,7 +176,7 @@ def test_tarea_command_orchestrates_subagents(tmp_path: Path) -> None:
     app, ui, out = make(tmp_path, [], plan, [read], "Dice: comprar pan.", "Debe comprar pan.")
     assert ui.handle_command("/tarea revisa mis notas") is True
     text = out.getvalue()
-    assert "· ok (lector) lee docs/notas.txt" in text and "JARVIS › Debe comprar pan." in text
+    assert "· ok (lector) lee docs/notas.txt" in text and "Friday › Debe comprar pan." in text
     assert {e["principal"]["agent"] for e in app.audit.entries()} == {"lector-1"}
     ui.handle_command("/tarea")
     assert "/tarea <texto>" in out.getvalue()  # sin texto, muestra la ayuda

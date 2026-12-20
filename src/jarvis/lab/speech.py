@@ -1,4 +1,4 @@
-"""Voz de JARVIS en español latino. Síntesis local y filtro opcional de Rust."""
+"""Voz de Friday en español latino. Síntesis local y filtro opcional de Rust."""
 
 from __future__ import annotations
 
@@ -16,29 +16,27 @@ from typing import Any
 
 from . import storage
 
-URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/ald/medium/"
-NAME = "es_MX-ald-medium.onnx"
+BUNDLE = (
+    "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+    "vits-piper-es_AR-daniela-high.tar.bz2",
+    "71cbf6b7f646ab74f3c51336151abef41e6c54467ac929ffdb19ed706a07dd7b",
+    115562134,
+)
+NAME = "es_AR-daniela-high.onnx"
 SPECS = {
-    NAME: (
-        URL + NAME,
-        "6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10",
-        63221984,
-    ),
-    NAME + ".json": (
-        URL + NAME + ".json",
-        "94bd0137c7736b2b13ec5c04943e4a0a121b2793ad4bf20c64d625365839edc9",
-        6173,
-    ),
+    NAME: ("a9606e518795605fedc1d424154ddde1550eeee9df97786cb3efba3dabe971e7", 113851893),
+    NAME + ".json": ("aedbf69647e1d754c62ecf8e0366ca5f16af3e768e3c6b5329af6eb6bde3852b", 7248),
 }
-GREETING = "Buenas noches, señor. Soy JARVIS. ¿En qué puedo ayudarle?"
-RATE = 19200
+GREETING = "Hola, señor. Soy Friday. Estoy lista para ayudarle. ¿Por dónde empezamos?"
+RATE = 22050
 MAX_PCM = RATE * 2 * 90
 
 
 def files(root: Path, download: bool = False) -> Path:
     directory = storage.private(root)
-    for name, spec in SPECS.items():
-        storage.verified_file(directory / name, spec, download, "instalar-voz")
+    storage.bundle(
+        directory, BUNDLE, "vits-piper-es_AR-daniela-high", SPECS, download, "instalar-voz"
+    )
     return directory / NAME
 
 
@@ -47,7 +45,7 @@ def spoken(text: str) -> str:
     text = re.sub(r"```.*?(?:```|\Z)", " ", text, flags=re.S)
     text = re.sub(r"`[^`]*`|https?://\S+", " ", text)
     text = re.sub(r"[*_#\[\]<>|~`]", " ", text)
-    text = re.sub(r"\bjarvis\b", "Yárvis", text, flags=re.I)
+    text = re.sub(r"\bfriday\b", "Fráidei", text, flags=re.I)
     text = re.sub(r"°\s*C\b", " grados Celsius", text)
     text = " ".join(text.split())
     if len(text) > 420:
@@ -62,24 +60,20 @@ def reference(pcm: bytes) -> bytes:
     if sys.byteorder != "little":
         data.byteswap()
     prev = high = env = 0.0
-    delay = [0.0] * 269
     for i, sample in enumerate(data):
         x = sample / 32768.0
         high = x - prev + 0.982 * high
         prev = x
         env = max(abs(high), env * 0.99945)
         current = high * 1.55 / (1 + 0.85 * env)
-        pos = i % 269
-        mixed = current + 0.055 * delay[pos]
-        delay[pos] = current
-        data[i] = int(min(0.93, max(-0.93, mixed)) * 32767)
+        data[i] = int(min(0.93, max(-0.93, current)) * 32767)
     if sys.byteorder != "little":
         data.byteswap()
     return data.tobytes()
 
 
 def binary() -> Path:
-    return Path(sys.prefix) / "bin" / "jarvis-audio"
+    return Path(sys.prefix) / "bin" / "friday-audio"
 
 
 def process(pcm: bytes) -> bytes:
@@ -111,9 +105,9 @@ def wav(pcm: bytes) -> bytes:
 def play(pcm: bytes) -> None:
     # Dispositivo de salida de la sesión, incluidos auriculares ya seleccionados.
     for args in (
-        ["/usr/bin/pw-play", "--raw", "--rate=19200", "--channels=1", "--format=s16", "-"],
-        ["/usr/bin/aplay", "-q", "-t", "raw", "-f", "S16_LE", "-c", "1", "-r", "19200"],
-        ["/usr/bin/paplay", "--raw", "--rate=19200", "--channels=1", "--format=s16le"],
+        ["/usr/bin/pw-play", "--raw", "--rate=22050", "--channels=1", "--format=s16", "-"],
+        ["/usr/bin/aplay", "-q", "-t", "raw", "-f", "S16_LE", "-c", "1", "-r", "22050"],
+        ["/usr/bin/paplay", "--raw", "--rate=22050", "--channels=1", "--format=s16le"],
     ):
         if os.access(args[0], os.X_OK):
             try:
@@ -140,6 +134,7 @@ class Speaker:
             piper = importlib.import_module("piper_tts")
             if path is not None:
                 ort = importlib.import_module("onnxruntime")
+                ort.disable_telemetry_events()
                 opts = ort.SessionOptions()
                 opts.intra_op_num_threads = 2
                 opts.inter_op_num_threads = 1
@@ -152,10 +147,10 @@ class Speaker:
                     session=session, config=piper.PiperConfig.from_dict(config)
                 )
             settings = piper.SynthesisConfig(
-                length_scale=0.82,
-                noise_scale=0.46,
-                noise_w_scale=0.32,
-                sentence_silence=0.145,
+                length_scale=1.0,
+                noise_scale=0.52,
+                noise_w_scale=0.48,
+                sentence_silence=0.20,
                 volume=0.88,
             )
             stream = io.BytesIO()
@@ -167,7 +162,7 @@ class Speaker:
                     raise ValueError("Formato inesperado de Piper.")
                 pcm = raw.readframes(raw.getnframes())
         except ImportError as exc:
-            raise ValueError("Instala el extra voz en el entorno de JARVIS.") from exc
+            raise ValueError("Instala el extra voz en el entorno de Friday.") from exc
         except Exception as exc:
             raise ValueError(f"Falló la síntesis local ({type(exc).__name__}).") from exc
         return process(pcm)

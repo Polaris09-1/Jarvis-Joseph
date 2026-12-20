@@ -118,7 +118,7 @@ def test_respond_prints_stream_and_stores_exchange(tmp_path: Path) -> None:
     app = make_app(tmp_path, ["Buenos ", "días."])
     ui, out = make_ui(app)
     ui.respond("hola")
-    assert "JARVIS › Buenos días." in out.getvalue()
+    assert "Friday › Buenos días." in out.getvalue()
     assert [m.content for m in app.memory.history()] == ["hola", "Buenos días."]
 
 

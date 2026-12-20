@@ -1,4 +1,4 @@
-# JARVIS · Probabilidad, percepción y conexiones locales
+# Friday · Probabilidad, percepción y conexiones locales
 
 **Primera entrega experimental, 20 de diciembre de 2026.** Base modular `a23509e`.
 El núcleo matemático funciona con la biblioteca estándar de Python. El reconocimiento emplea CPU y modelos locales por demanda. Ningún comando del laboratorio llama a un modelo generativo.
@@ -12,17 +12,17 @@ Desde la raíz de una copia de esta rama, como usuario normal, ejecuta lo siguie
 ```bash
 bash scripts/preparar_lab.sh
 source .venv-lab/bin/activate
-jarvis --lab eventos 110101
-jarvis --lab tendencia 60 24 31 39 46 53 --dt 1 --varianza 1 --q 0.02
+friday --lab eventos 110101
+friday --lab tendencia 60 24 31 39 46 53 --dt 1 --varianza 1 --q 0.02
 ```
 
-El script crea un entorno virtual independiente, instala el extra `sensores`, descarga unos 69 MB de pesos con verificación SHA-256, muestra el diagnóstico y ejecuta los experimentos sintéticos. El primer arranque requiere Internet. El diagnóstico enumera entradas sin grabar. Si ya tienes otro entorno, puedes usar `python -m pip install -e '.[sensores]'` y después `jarvis --lab modelos`.
+El script crea un entorno virtual independiente, instala el extra `sensores`, descarga unos 69 MB de pesos con verificación SHA-256, muestra el diagnóstico y ejecuta los experimentos sintéticos. El primer arranque requiere Internet. El diagnóstico enumera entradas sin grabar. Si ya tienes otro entorno, puedes usar `python -m pip install -e '.[sensores]'` y después `friday --lab modelos`.
 
-En la terminal interactiva de JARVIS escribe `/lab eventos 110101` o `/lab` para ver la ayuda. Los comandos se procesan localmente, fuera del historial y del conjunto de herramientas del modelo. Para usar solo matemáticas basta instalar el proyecto base con `python -m pip install -e .`.
+En la terminal interactiva de Friday escribe `/lab eventos 110101` o `/lab` para ver la ayuda. Los comandos se procesan localmente, fuera del historial y del conjunto de herramientas del modelo. Para usar solo matemáticas basta instalar el proyecto base con `python -m pip install -e .`.
 
 ### Comprobación de dispositivos
 
-1. Ejecuta `jarvis --lab estado`. Busca una cámara V4L2, al menos una entrada de audio y tres modelos verificados. Un dispositivo listado puede estar ocupado.
+1. Ejecuta `friday --lab estado`. Busca una cámara V4L2, al menos una entrada de audio y tres modelos verificados. Un dispositivo listado puede estar ocupado.
 2. Si falta audio, verifica el paquete `portaudio` de Arch y la entrada elegida en PipeWire. Si falta cámara, comprueba el interruptor físico, los permisos de la sesión y qué aplicación usa la cámara. Algunos nodos de vídeo solo exponen metadatos.
 3. Para Wi-Fi se usa `nmcli` de NetworkManager. Para Bluetooth se usa `bluetoothctl` de bluez-utils con el servicio BlueZ. La configuración inicial de las radios corresponde al sistema. Si ya utilizas otro gestor de red, evita activar dos gestores simultáneamente.
 4. Elige índices explícitos cuando haya varias entradas. Prueba primero cada modalidad, luego ambas. El contexto de entrada debe estar libre de otras voces y rostros.
@@ -30,14 +30,14 @@ En la terminal interactiva de JARVIS escribe `/lab eventos 110101` o `/lab` para
 ### Registro y reconocimiento
 
 ```bash
-jarvis --lab registrar Joseph
-jarvis --lab reconocer
-jarvis --lab reconocer --modo cara --camara 0
-jarvis --lab reconocer --modo voz --microfono 2
-jarvis --lab perfiles
+friday --lab registrar Joseph
+friday --lab reconocer
+friday --lab reconocer --modo cara --camara 0
+friday --lab reconocer --modo voz --microfono 2
+friday --lab perfiles
 ```
 
-Sustituye 2 por el índice real. El registro requiere consentimiento, confirmación local y una frase privada de al menos doce caracteres. La primera vez se pide dos veces. Usa una frase larga exclusiva. Haz tres tomas del rostro con ligeros cambios de ángulo y tres de voz de cuatro segundos con frases distintas. Si una falla, se descarta el registro parcial. También puedes registrar solo una modalidad con `--modo cara` o `--modo voz`. Un alias existente no se sobrescribe. Para reemplazarlo, usa `jarvis --lab borrar Joseph` y vuelve a registrarlo. No existe recuperación de la frase.
+Sustituye 2 por el índice real. El registro requiere consentimiento, confirmación local y una frase privada de al menos doce caracteres. La primera vez se pide dos veces. Usa una frase larga exclusiva. Haz tres tomas del rostro con ligeros cambios de ángulo y tres de voz de cuatro segundos con frases distintas. Si una falla, se descarta el registro parcial. También puedes registrar solo una modalidad con `--modo cara` o `--modo voz`. Un alias existente no se sobrescribe. Para reemplazarlo, usa `friday --lab borrar Joseph` y vuelve a registrarlo. No existe recuperación de la frase.
 
 El registro guarda el alias y los vectores medios cifrados en `paths.data_dir/laboratorio/perfiles.enc`. Por defecto está en `~/.local/share/jarvis/laboratorio/`. El directorio privado usa 0700 y los archivos 0600. La clave se deriva con scrypt y sal aleatoria. Fernet autentica el contenido. La ruta está protegida frente a las herramientas del asistente en la configuración normal. No cambies el directorio de datos a una carpeta pública o sincronizada. Los procesos con acceso a tu cuenta siguen siendo un riesgo. El borrado lógico no alcanza copias de seguridad previas. El comando `/olvida` solo cubre memoria conversacional.
 
@@ -46,11 +46,11 @@ El registro guarda el alias y los vectores medios cifrados en `paths.data_dir/la
 ### Wi-Fi y Bluetooth
 
 ```bash
-jarvis --lab wifi
-jarvis --lab bt
+friday --lab wifi
+friday --lab bt
 ```
 
-Los listados muestran perfiles Wi-Fi guardados y dispositivos Bluetooth emparejados. Usa el identificador sin comillas impresas en `jarvis --lab wifi UUID` o `jarvis --lab bt MAC`. La conexión exige confirmación local y una segunda consulta de estado. Cambiar de red puede interrumpir la sesión. El primer emparejamiento y la gestión de claves se hacen en el escritorio. No se inicia servidor, no se transfieren imágenes y no se abre un canal de control remoto. Para leer un sensor BLE o enviar órdenes a un ESP32 aún hará falta su protocolo de datos. En auriculares Bluetooth comprueba que el perfil seleccionado expone micrófono y admite 16 kHz o más.
+Los listados muestran perfiles Wi-Fi guardados y dispositivos Bluetooth emparejados. Usa el identificador sin comillas impresas en `friday --lab wifi UUID` o `friday --lab bt MAC`. La conexión exige confirmación local y una segunda consulta de estado. Cambiar de red puede interrumpir la sesión. El primer emparejamiento y la gestión de claves se hacen en el escritorio. No se inicia servidor, no se transfieren imágenes y no se abre un canal de control remoto. Para leer un sensor BLE o enviar órdenes a un ESP32 aún hará falta su protocolo de datos. En auriculares Bluetooth comprueba que el perfil seleccionado expone micrófono y admite 16 kHz o más.
 
 ## Investigación matemática y resultados
 
@@ -108,7 +108,7 @@ Por debajo del mínimo se devuelve desconocido. Dos candidatos demasiado cercano
 
 **Prueba técnica en CPU.** Con tres audios de referencia de un hablante, las dos tomas reservadas del mismo hablante coincidieron (0,860 y 0,698). Las nueve de otros dos hablantes quedaron por debajo del umbral (máximo 0,341). Son solo tres personas y las comparaciones comparten sujetos. En visión, la misma imagen al reducir el brillo obtuvo 0,987 y otra imagen ampliada 0,111. La segunda en resolución original se rechazó por tamaño. Ampliar una imagen no añade detalle. Estas verificaciones comprueban la ejecución, sin validar tasas de error en español o con la cámara de la laptop.
 
-**Protocolo de validación doméstica.** Separar días de registro, ajuste y prueba. Incluir iluminación, gafas, distancia y ruido distintos. Medir por separado rechazo de registrados, aceptación de desconocidos, confusiones y fallos de captura. Reservar identidades desconocidas para la evaluación. Elegir umbral y margen antes de abrir el conjunto final. `jarvis --lab tasa 0 9` da un límite superior de Wilson al 95 % de aproximadamente 0,299 para nueve ensayos independientes. Con tomas correlacionadas de dos personas esa interpretación no es válida. Recabar más sesiones y evaluar por persona.
+**Protocolo de validación doméstica.** Separar días de registro, ajuste y prueba. Incluir iluminación, gafas, distancia y ruido distintos. Medir por separado rechazo de registrados, aceptación de desconocidos, confusiones y fallos de captura. Reservar identidades desconocidas para la evaluación. Elegir umbral y margen antes de abrir el conjunto final. `friday --lab tasa 0 9` da un límite superior de Wilson al 95 % de aproximadamente 0,299 para nueve ensayos independientes. Con tomas correlacionadas de dos personas esa interpretación no es válida. Recabar más sesiones y evaluar por persona.
 
 ## Reproducibilidad y fuentes
 

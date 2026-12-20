@@ -101,7 +101,7 @@ Rectangle {
             stateChangedByBackend(stage);
         } else if (obj.kind === "delta") {
             if (!streaming) {
-                append("Jarvis", obj.text);
+                append("Friday", obj.text);
                 streaming = true;
             } else {
                 const idx = messages.count - 1;
@@ -123,7 +123,7 @@ Rectangle {
             focusInput();
         } else if (["notice", "message", "error"].indexOf(obj.kind) >= 0) {
             streaming = false;
-            append(obj.kind === "message" ? "Jarvis" : "Aviso", obj.text);
+            append(obj.kind === "message" ? "Friday" : "Aviso", obj.text);
         }
     }
     Keys.onEscapePressed: root.dismiss()
@@ -167,7 +167,7 @@ Rectangle {
                 color: root.ready ? root.accent : "#eeb979"
             }
             Text {
-                text: "JARVIS"
+                text: "FRIDAY"
                 color: root.ink
                 font.pixelSize: 16
                 font.bold: true

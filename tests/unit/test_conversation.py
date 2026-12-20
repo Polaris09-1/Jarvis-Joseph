@@ -54,11 +54,11 @@ class FakeTools:
 
 def test_system_prompt_contains_persona_date_and_memories() -> None:
     prompts = PromptBuilder(
-        PersonaSettings(name="JARVIS", address_user_as="Señor"),
+        PersonaSettings(name="Friday", address_user_as="Señor"),
         now=lambda: datetime(2026, 11, 12, 9, 30),
     )
     prompt = prompts.system_prompt(["Prefiere té", "Vive en Lima"])
-    assert "Eres JARVIS" in prompt and '"Señor"' in prompt
+    assert "Eres Friday" in prompt and '"Señor"' in prompt
     assert "12 de" in prompt and "09:30" in prompt
     assert "- Prefiere té\n- Vive en Lima" in prompt
     assert "Herramientas:" not in prompt
@@ -100,14 +100,14 @@ def test_response_is_streamed_and_exchange_is_stored(memory: MemoryManager) -> N
 
 def test_previous_context_and_memories_are_sent_to_the_model(memory: MemoryManager) -> None:
     memory.remember("Prefiere té")
-    memory.append_exchange("¿quién eres?", "Soy JARVIS.")
+    memory.append_exchange("¿quién eres?", "Soy Friday.")
     model = FakeModel("Claro.")
     list(engine(model, memory).respond("¿y qué prefiero?"))
     sent = model.calls[0]["messages"]
     assert sent[0]["role"] == "system" and "- Prefiere té" in sent[0]["content"]
     assert sent[1:] == [
         {"role": "user", "content": "¿quién eres?"},
-        {"role": "assistant", "content": "Soy JARVIS."},
+        {"role": "assistant", "content": "Soy Friday."},
         {"role": "user", "content": "¿y qué prefiero?"},
     ]
     assert model.calls[0]["tools"] is None
