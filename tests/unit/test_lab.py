@@ -289,3 +289,19 @@ def test_markov_cold_start():
     result = probability.evaluate([1, 0])
     assert result["brier_markov"] == 0.25
     assert result["siguiente_markov"] == 0.5
+
+
+def test_lab_does_not_load_chat(tmp_path: Path):
+    command = """
+import sys
+from jarvis.main import main
+assert main(["--lab", "tasa", "0", "9"]) == 0
+assert "ollama" not in sys.modules
+assert "cv2" not in sys.modules
+assert "sherpa_onnx" not in sys.modules
+"""
+    subprocess.run(
+        [cli.sys.executable, "-c", command],
+        env={"HOME": str(tmp_path), "PYTHONPATH": str(Path("src").resolve())},
+        check=True,
+    )

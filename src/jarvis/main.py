@@ -9,14 +9,9 @@ from pathlib import Path
 
 from rich.console import Console
 
-from jarvis.core.application import build_application
 from jarvis.core.config import load_settings
-from jarvis.core.diagnostics import run_diagnostics
 from jarvis.core.exceptions import ConfigError, JarvisError
 from jarvis.core.logging import configure_logging
-from jarvis.integrations.desktop_status import DesktopStatus
-from jarvis.interfaces.approval import ConsoleApprover
-from jarvis.interfaces.cli import TerminalUI
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -62,6 +57,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             from jarvis.lab.cli import run
 
             return run(args.lab, settings.paths.data_dir)
+        # El laboratorio se inicia sin importar Ollama ni inicializar sus clientes HTTP.
+        from jarvis.core.application import build_application
+        from jarvis.core.diagnostics import run_diagnostics
+        from jarvis.integrations.desktop_status import DesktopStatus
+        from jarvis.interfaces.approval import ConsoleApprover
+        from jarvis.interfaces.cli import TerminalUI
+
         app = build_application(
             settings,
             approver=ConsoleApprover(console),

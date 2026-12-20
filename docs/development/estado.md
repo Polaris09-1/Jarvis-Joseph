@@ -26,7 +26,7 @@ entorno real, y lo que no existe todavía.
 | Diagnóstico | `jarvis --comprobar` | `tests/integration/test_diagnostics.py` |
 | Laboratorio | Beta, Markov, Kalman, Wilson, captura, perfiles y conexiones | `tests/unit/test_lab.py` y pruebas de integración |
 
-373 pruebas en Linux con Python 3.12 y 3.14. Los periféricos se simulan.
+374 pruebas en Linux con Python 3.12 y 3.14. Los periféricos se simulan.
 Las pruebas con modelos reales se documentan aparte en el laboratorio.
 
 ## Implementado pero no verificado en un entorno real
