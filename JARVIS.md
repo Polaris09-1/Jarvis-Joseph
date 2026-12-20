@@ -11,7 +11,7 @@ bash scripts/preparar_panel.sh --simular
 bash scripts/preparar_panel.sh
 ```
 
-El primer comando muestra los enlaces. El segundo repite la simulación, se detiene ante conflictos, prepara .venv-lab, descarga y comprueba unos 202 MB de modelos además de las dependencias, ejecuta una predicción con datos aislados y crea los enlaces. No cambia las radios, no realiza capturas ni inicia Ollama. Recarga la instancia hola tras instalar. Si el escritorio aún utiliza otra copia, consulta [la migración](CONTINUAR_EN_CODEX.md).
+El primer comando muestra los enlaces. El segundo repite la simulación, se detiene ante conflictos, prepara .venv-lab, descarga y comprueba unos 154 MB de modelos además de las dependencias, ejecuta una predicción con datos aislados y crea los enlaces. No cambia las radios, no realiza capturas ni inicia Ollama. Recarga la instancia hola tras instalar. Si el escritorio aún utiliza otra copia, consulta [la migración](CONTINUAR_EN_CODEX.md).
 
 | Ruta que gestiona el instalador | Función |
 |---|---|
@@ -42,11 +42,11 @@ Las preguntas de autorización usan una respuesta vinculada a la solicitud. Ocul
 
 ## Voz y recursos
 
-El extra voz usa Piper es_AR-daniela-high en CPU. Es una voz femenina sintética en español de Argentina con tono natural y tratamiento formal. No reproduce la voz de un actor. Solo se carga al hablar. Omite enlaces y bloques de código y acorta textos extensos. La salida es PCM mono de 16 bits a 22,05 kHz. El reproductor busca pw-play, aplay o paplay. En auriculares Bluetooth, selecciona primero la salida en el escritorio.
+El extra voz usa Piper es_MX-claude-high en CPU. La voz femenina tiene base mexicana y usa pronunciación latinoamericana (es-419). Friday usa un registro formal sin voseo. El acento puede percibirse según la frase. No reproduce la voz de un actor. Solo se carga al hablar. Omite enlaces y bloques de código y acorta textos extensos. La salida es PCM mono de 16 bits a 22,05 kHz. El reproductor busca pw-play, aplay o paplay. En auriculares Bluetooth, selecciona primero la salida en el escritorio.
 
 El filtro de paso alto, la compresión y el limitador trabajan muestra por muestra. Solo este bucle tiene una versión nativa en Rust, sin dependencias externas ni acceso al hardware. La implementación Python sirve de referencia y respaldo. Para omitir la compilación establece `JARVIS_COMPILAR_RUST=0` al instalar. Los modelos ONNX se descargan fuera del repositorio y se validan con tamaño y SHA-256.
 
-Si solo necesitas la voz, ejecuta `bash scripts/preparar_voz.sh`. Prueba la salida con `.venv-lab/bin/friday --lab hablar` o exporta explícitamente con `.venv-lab/bin/friday --lab hablar "A sus órdenes, señor." --wav > muestra.wav`. La CLI de desarrollo admite `--voz` y `/voz activar`, `/voz desactivar` y `/voz probar`.
+Para actualizar únicamente la voz ejecuta `bash scripts/preparar_voz.sh` y recarga la barra hola para que el proceso use el nuevo modelo. Los archivos de voz anteriores se conservan. Prueba la salida con `.venv-lab/bin/friday --lab hablar` o exporta explícitamente con `.venv-lab/bin/friday --lab hablar "A sus órdenes, señor." --wav > muestra.wav`. La CLI de desarrollo admite `--voz` y `/voz activar`, `/voz desactivar` y `/voz probar`.
 
 ## Actualizar una instalación existente
 

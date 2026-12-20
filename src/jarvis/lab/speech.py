@@ -18,14 +18,14 @@ from . import storage
 
 BUNDLE = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
-    "vits-piper-es_AR-daniela-high.tar.bz2",
-    "71cbf6b7f646ab74f3c51336151abef41e6c54467ac929ffdb19ed706a07dd7b",
-    115562134,
+    "vits-piper-es_MX-claude-high.tar.bz2",
+    "ec33fb689c248fe64810aab564cba97babf0f506672cfd404928d46e751a4721",
+    67207890,
 )
-NAME = "es_AR-daniela-high.onnx"
+NAME = "es_MX-claude-high.onnx"
 SPECS = {
-    NAME: ("a9606e518795605fedc1d424154ddde1550eeee9df97786cb3efba3dabe971e7", 113851893),
-    NAME + ".json": ("aedbf69647e1d754c62ecf8e0366ca5f16af3e768e3c6b5329af6eb6bde3852b", 7248),
+    NAME: ("6b7a54f5fcc8c9ce3788cd308a26cfa429ad025cdff4a7a6c34d025d0d229341", 62949322),
+    NAME + ".json": ("1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d", 4963),
 }
 GREETING = "Hola, señor. Soy Friday. Estoy lista para ayudarle. ¿Por dónde empezamos?"
 RATE = 22050
@@ -35,7 +35,7 @@ MAX_PCM = RATE * 2 * 90
 def files(root: Path, download: bool = False) -> Path:
     directory = storage.private(root)
     storage.bundle(
-        directory, BUNDLE, "vits-piper-es_AR-daniela-high", SPECS, download, "instalar-voz"
+        directory, BUNDLE, "vits-piper-es_MX-claude-high", SPECS, download, "instalar-voz"
     )
     return directory / NAME
 
@@ -147,10 +147,10 @@ class Speaker:
                     session=session, config=piper.PiperConfig.from_dict(config)
                 )
             settings = piper.SynthesisConfig(
-                length_scale=1.0,
+                length_scale=0.96,
                 noise_scale=0.52,
                 noise_w_scale=0.48,
-                sentence_silence=0.20,
+                sentence_silence=0.16,
                 volume=0.88,
             )
             stream = io.BytesIO()

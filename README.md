@@ -1,6 +1,6 @@
 # Friday
 
-La asistente se llama **Friday**. Escribe «Friday» para llamarla sin servidor de chat. Para probar su voz femenina en español argentino pulsa **Probar voz**. Con `/llamar` y una confirmación puedes probar el detector de nombre durante tres segundos.
+La asistente se llama **Friday**. Escribe «Friday» para llamarla sin servidor de chat. Para probar su voz femenina en español latino pulsa **Probar voz**. Con `/llamar` y una confirmación puedes probar el detector de nombre durante tres segundos.
 
 Se conservan las rutas de datos y el alias `jarvis` para que sigan funcionando los perfiles, la memoria y los enlaces de instalaciones anteriores. El comando principal es `friday`.
 

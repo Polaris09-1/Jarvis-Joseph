@@ -54,6 +54,6 @@ y verifica los SHA-256 fijados en `src/jarvis/lab/storage.py`.
 ## Voz en español
 
 - [Piper](https://github.com/OHF-Voice/piper1-gpl), paquete opcional piper-tts 1.9.2, GPL-3.0-or-later según sus metadatos. Se instala desde PyPI con ONNX Runtime.
-- [Voz de Piper es_AR-daniela-high](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_AR-daniela-high.tar.bz2). La ficha acredita el entrenamiento a [larcanio](https://huggingface.co/larcanio/piper-voices) y el corpus [OpenSLR 61](https://www.openslr.org/61/) bajo CC BY-SA 4.0. Los pesos se instalan por separado.
+- [Voz de Piper es_MX-claude-high](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_MX-claude-high.tar.bz2). La ficha del paquete remite a [HirCoir](https://huggingface.co/spaces/HirCoir/Piper-TTS-Spanish) e indica Apache 2.0 en la sección del conjunto de datos. Los pesos se instalan por separado.
 - [Detector de palabras clave Zipformer GigaSpeech](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models) con sherpa-onnx. El instalador verifica el paquete y conserva únicamente los tres modelos INT8 y el vocabulario.
 - El filtro de audio de native/audio es código del proyecto, sin dependencias de terceros. La reproducción utiliza pw-play, aplay o paplay del sistema.
