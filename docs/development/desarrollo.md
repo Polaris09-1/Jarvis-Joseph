@@ -35,7 +35,7 @@ Reglas que cumplen todas:
   personal falso (`tests/fixtures/sandbox.py`); el instalador, con `HOME` temporal.
 - No dependen del orden ni del reloj real para caducidades (reloj inyectado).
 
-Lo que **no** cubren: un Ollama y un modelo reales, y niri, Quickshell, tmux y Alacritty.
+Lo que **no** cubren: un Ollama y un modelo reales, y la barra real de Quickshell y Niri.
 
 ## Añadir una herramienta
 

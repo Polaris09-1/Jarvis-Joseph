@@ -1,6 +1,10 @@
 # JARVIS
 
-Asistente personal local sobre [Ollama](https://ollama.com). Conversa en la terminal, recuerda lo
+[Proyecto y catálogo](docs/JARVIS/README.md) · [Continuar en Codex](CONTINUAR_EN_CODEX.md) · [Panel y voz](JARVIS.md)
+
+En Arch con la barra hola, ejecuta `bash scripts/preparar_panel.sh --simular` y luego `bash scripts/preparar_panel.sh`. Recarga hola y pulsa la píldora.
+
+Asistente personal local con chat opcional sobre [Ollama](https://ollama.com). Conversa en la barra o en la terminal, recuerda lo
 que le pides y puede consultar y modificar archivos de tu directorio personal **solo a través de
 un motor central de seguridad** que clasifica cada operación por riesgo, pide confirmación cuando
 hace falta y deja registro de todo.
@@ -20,13 +24,13 @@ hace falta y deja registro de todo.
 - Confirmación por teclado para todo lo que modifica algo; papelera en lugar de borrado.
 - Registro de auditoría encadenado.
 - Delegación de tareas en subagentes con permisos reducidos (`/tarea`).
-- Integración opcional con el escritorio (niri, Quickshell, tmux).
+- Panel de Quickshell para Niri, voz en español, filtro de audio opcional en Rust y consulta local de documentos.
 
 ## Requisitos
 
 - Linux. Se usan llamadas propias de Linux (`O_NOFOLLOW`, `renameat2`, `flock`).
-- Python 3.11 o superior. La suite pasa en 3.11, 3.13 y 3.14.
-- Ollama en marcha con el modelo descargado: `ollama pull qwen3.5:4b`.
+- Python 3.11 o superior. Esta entrega se probó en Python 3.12 y 3.14.
+- Solo para el chat generativo, Ollama en marcha con el modelo descargado, por ejemplo `ollama pull qwen3.5:4b`.
 
 ## Instalación
 
@@ -131,9 +135,9 @@ src/jarvis/
 ├── tools/             contrato, registro, router y herramientas de archivos
 ├── agents/            perfiles de subagente, delegación y orquestador
 ├── integrations/      estado para la píldora del escritorio
-└── interfaces/        terminal y diálogo de confirmación
+└── interfaces/        panel, catálogo, terminal y diálogo de confirmación
 tests/                 unit/ · integration/ · security/ · fixtures/
-integracion/           niri/ · quickshell/ · tmux/ · bin/ · instalar.sh
+integracion/           niri/ · quickshell/ · bin/ · instalar.sh
 docs/                  architecture/ · security/ · development/ · research/
 config/                ejemplo de configuración
 ```
@@ -146,7 +150,7 @@ Más detalle en [docs/architecture/arquitectura.md](docs/architecture/arquitectu
 scripts/check.sh
 ```
 
-Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 374 pruebas. Ninguna necesita Ollama, red ni
+Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 394 pruebas. Ninguna necesita Ollama, red ni
 escribe fuera de directorios temporales. Ver
 [docs/development/desarrollo.md](docs/development/desarrollo.md).
 
@@ -164,9 +168,7 @@ integracion/instalar.sh --simular
 - **No se ha probado contra un Ollama real en el entorno donde se desarrolló esta versión.** El
   cliente se prueba contra un servidor HTTP local que imita su API. La fiabilidad con la que
   `qwen3.5:4b` llama a las herramientas no está medida.
-- **La integración de escritorio no se ha ejecutado**: niri, Quickshell, tmux y Alacritty no
-  estaban disponibles. Se verificó la sintaxis de los scripts y el instalador contra directorios
-  temporales.
+- Se verificó el panel en Qt sin pantalla y el instalador con un directorio personal temporal. Falta la prueba de la barra real, Niri y los periféricos.
 - Las autorizaciones viven en memoria: no sobreviven al proceso.
 - La auditoría detecta cambios en el fichero, pero no protege frente a quien pueda reescribirlo
   entero (cualquier programa con tu usuario).
@@ -176,7 +178,7 @@ integracion/instalar.sh --simular
 - La memoria es una lista de textos; no hay búsqueda semántica.
 - Los subagentes se ejecutan en serie y la calidad del plan depende del modelo.
 - La cámara y el micrófono solo se usan en tomas explícitas del laboratorio.
-  Sin escucha continua, transcripción, navegación web, shell ni interfaz gráfica propia.
+  Sin escucha continua, transcripción, navegación web, shell ni dictado de voz.
 
 ## Documentación
 

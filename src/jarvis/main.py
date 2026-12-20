@@ -16,6 +16,7 @@ from jarvis.core.logging import configure_logging
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="jarvis", description="Asistente personal local.")
+    parser.add_argument("--voz", action="store_true", help="leer respuestas en voz alta")
     parser.add_argument("--config", type=Path, help="fichero de configuración TOML")
     parser.add_argument(
         "--log-level",
@@ -84,7 +85,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             console.print(f"{mark} [bold]{check.name}[/]: {check.detail}", highlight=False)
         return 0 if all(check.ok for check in checks) else 1
 
-    TerminalUI(app, console).run(" ".join(args.mensaje) or None)
+    TerminalUI(app, console, voice=args.voz).run(" ".join(args.mensaje) or None)
     return 0
 
 

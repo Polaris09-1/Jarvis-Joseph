@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 import warnings
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from . import identity, links, probability, senses, storage
@@ -20,6 +20,10 @@ from . import identity, links, probability, senses, storage
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="jarvis --lab", description="Laboratorio local de JARVIS")
     sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("instalar-voz", help="Descargar y verificar la voz en español")
+    talk = sub.add_parser("hablar", help="Sintetizar una frase sin Ollama")
+    talk.add_argument("texto", nargs="*")
+    talk.add_argument("--wav", action="store_true", help="WAV a stdout en vez de altavoces")
     binary = sub.add_parser("eventos", help="Pronóstico binario y puntuación de Brier")
     binary.add_argument("bits", help="Serie cronológica, por ejemplo 001011")
     test = sub.add_parser("tasa", help="Intervalo de Wilson de una tasa de error")
@@ -74,7 +78,17 @@ def confirm(detail: str) -> None:
         raise ValueError("Operación cancelada.")
 
 
-def profiles(args: argparse.Namespace, directory: Path) -> None:
+def profiles(
+    args: argparse.Namespace,
+    directory: Path,
+    *,
+    authorize: Callable[[str], None] | None = None,
+    ask: Callable[[str], str] | None = None,
+    password_input: Callable[[str], str] | None = None,
+) -> None:
+    approve = authorize or confirm
+    secret = password_input or getpass.getpass
+    prompt = ask or input
     path = directory / "perfiles.enc"
     enroll = args.cmd == "registrar"
     if args.cmd in ("registrar", "borrar") and not re.fullmatch(r"[\w-]{1,40}", args.alias):
@@ -88,16 +102,16 @@ def profiles(args: argparse.Namespace, directory: Path) -> None:
         for key in storage.MODELS:
             if ("voz" if key == "voz" else "cara") in kinds:
                 storage.model(directory, key)
-        confirm(
+        approve(
             f"{args.cmd} · {args.modo}. Solo con consentimiento de los presentes. "
             "Capturas temporales. El registro guarda plantillas cifradas."
         )
     else:
-        confirm(args.cmd + " " + getattr(args, "alias", ""))
+        approve(args.cmd + " " + getattr(args, "alias", ""))
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
-        password = getpass.getpass("Frase de los perfiles (mínimo 12 caracteres): ")
-        if not path.exists() and password != getpass.getpass("Repite la frase: "):
+        password = secret("Frase de los perfiles (mínimo 12 caracteres): ")
+        if not path.exists() and password != secret("Repite la frase: "):
             raise ValueError("Las frases no coinciden.")
     people = storage.read(path, password)
     if args.cmd == "perfiles":
@@ -126,7 +140,7 @@ def profiles(args: argparse.Namespace, directory: Path) -> None:
                 if visual
                 else ("Habla 4 s a partir de Enter. Usa una frase distinta y una sola voz.")
             )
-            input(f"{kind} · toma {i + 1}. {hint} Pulsa Enter para iniciar. ")
+            prompt(f"{kind} · toma {i + 1}. {hint} Pulsa Enter para iniciar. ")
             samples.append(
                 senses.capture(directory, kind, args.camara if visual else args.microfono)
             )
@@ -145,7 +159,23 @@ def profiles(args: argparse.Namespace, directory: Path) -> None:
 
 
 def execute(args: argparse.Namespace, root: Path) -> None:
-    if args.cmd == "eventos":
+    if args.cmd in ("instalar-voz", "hablar"):
+        from . import speech
+
+        if args.cmd == "instalar-voz":
+            with storage.locked(storage.private(root)):
+                speech.files(root, download=True)
+            print("Voz en español verificada.")
+            return
+        message = " ".join(args.texto) or speech.GREETING
+        speaker = speech.Speaker(root)
+        if args.wav:
+            if sys.stdout.isatty():
+                raise ValueError("Redirige --wav a un archivo o una tubería.")
+            sys.stdout.buffer.write(speech.wav(speaker.render(message)))
+        else:
+            speaker.say(message)
+    elif args.cmd == "eventos":
         if not re.fullmatch("[01]+", args.bits):
             raise ValueError("La secuencia solo puede contener 0 y 1.")
         print(json.dumps(probability.evaluate(map(int, args.bits)), indent=2))

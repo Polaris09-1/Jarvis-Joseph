@@ -50,3 +50,9 @@ y verifica los SHA-256 fijados en `src/jarvis/lab/storage.py`.
   Revisar por separado las condiciones de los pesos y del corpus antes de redistribuir o comercializar.
 - [PortAudio](https://www.portaudio.com/), [NetworkManager](https://networkmanager.dev/) y
   [BlueZ](https://www.bluez.org/) se usan desde el sistema cuando están disponibles.
+
+## Voz en español
+
+- [Piper](https://github.com/OHF-Voice/piper1-gpl), paquete opcional piper-tts 1.9.2, GPL-3.0-or-later según sus metadatos. Se instala desde PyPI con ONNX Runtime.
+- [Ficha de es_MX-ald-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_MX/ald/medium/MODEL_CARD). La ficha enlaza Unlicense para el conjunto de datos. Revisa las condiciones de la versión concreta si vas a distribuir pesos o el motor. Los pesos y su configuración se descargan por separado.
+- El filtro de audio de native/audio es código del proyecto, sin dependencias de terceros. La reproducción utiliza pw-play, aplay o paplay del sistema.

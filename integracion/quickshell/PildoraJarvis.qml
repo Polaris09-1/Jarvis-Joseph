@@ -1,14 +1,15 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 
 // Píldora de Jarvis para la barra (extra privado de "hola"): la barra carga cada .qml de
 // ~/.local/share/hola/extras, y PildoraJarvis.qml ahí es un enlace a este archivo. Sin el enlace, no hay píldora.
-// Solo estética: una red de nodos y conexiones con colores de matugen y cinco estados visuales.
+// Interfaz integrada: una red de nodos y conexiones con colores de matugen y cinco estados visuales.
 //   Cambiar el estado:  qs -c hola ipc call jarvis estado <reposo|escuchando|pensando|respondiendo|error>
 //                       (o integracion/bin/jarvis-estado <estado>, o escribir el nombre en
 //                        $XDG_RUNTIME_DIR/jarvis/estado)
-//   Clic: abre la terminal de Jarvis; si ya está delante, la oculta (bin/jarvis-abrir alternar).
+//   Clic: alterna una superficie de la barra, sin crear una terminal.
 // Consumo: dibuja solo lo que cambia, a 4 fotogramas por segundo en reposo y error y ~15 en los demás;
 // tras 30 s en reposo se queda quieta del todo (0 fotogramas) hasta el siguiente cambio.
 // Tras editar este archivo, reinicia la barra: hola no vigila esta carpeta.
@@ -60,8 +61,74 @@ Rectangle {
         enabled: j.principal
         function estado(e: string): string { return j.poner(e) ? j.estado : "estados: " + j.estados.join(", ") }
         function info(): string { return j.estado }
-        function abrir(): void { Quickshell.execDetached([j.bin + "/jarvis-abrir"]) }
-        function ocultar(): void { Quickshell.execDetached([j.bin + "/jarvis-ocultar"]) }
+        function abrir(): void { j.mostrar() }
+        function alternar(): void { panel.visible ? j.ocultar() : j.mostrar() }
+        function ocultar(): void { j.ocultar() }
+    }
+
+    function mostrar() {
+        panel.visible = true
+        if (vista.item && !backend.running) backend.running = true
+        if (vista.item) vista.item.focusInput()
+    }
+    function ocultar() {
+        if (vista.item && vista.item.challenge) vista.item.reply(true)
+        panel.visible = false
+    }
+    property bool reiniciar: false
+    Process {
+        id: backend
+        command: [j.bin + "/jarvis-lanzar", "--panel"]
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: data => {
+                if (!vista.item) return
+                vista.item.receive(data)
+                if (!panel.visible && vista.item.challenge) vista.item.reply(true)
+            }
+        }
+        onExited: {
+            if (vista.item) vista.item.reset()
+            if (j.reiniciar) {
+                j.reiniciar = false
+                Qt.callLater(() => { backend.running = true })
+            } else if (panel.visible && vista.item) {
+                vista.item.append("Aviso","El asistente se detuvo. Revisa el entorno local.")
+            }
+        }
+    }
+    PanelWindow {
+        id: panel
+        visible: false
+        screen: j.QsWindow.window ? j.QsWindow.window.screen : null
+        anchors { top: true; right: true }
+        margins { top: 52; right: 14 }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        implicitWidth: Math.min(448, screen ? screen.width - 28 : 448)
+        implicitHeight: Math.min(556, screen ? screen.height - 76 : 556)
+        color: "transparent"
+        Loader {
+            id: vista
+            anchors.fill: parent
+            source: "file://" + Quickshell.env("HOME") + "/.config/jarvis/integracion/quickshell/PanelJarvis.qml"
+            onLoaded: {
+                item.accent = Qt.binding(() => j.tema.primary)
+                item.ink = Qt.binding(() => j.tema.surfaceText)
+                item.surface = Qt.binding(() => j.tema.surface)
+                item.dispatch.connect(data => backend.write(data))
+                if (panel.visible && !backend.running) backend.running = true
+                item.dismiss.connect(() => j.ocultar())
+                item.stateChangedByBackend.connect(e => j.poner(e))
+                item.restart.connect(() => {
+                    if (backend.running) {
+                        j.reiniciar = true
+                        backend.running = false
+                    } else backend.running = true
+                })
+            }
+        }
     }
 
     // ===== Aspecto =====
@@ -84,7 +151,7 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: Quickshell.execDetached([j.bin + "/jarvis-abrir", "alternar"])
+        onClicked: panel.visible ? j.ocultar() : j.mostrar()
     }
 
     // Red: 7 nodos y sus conexiones (coordenadas en un lienzo de 36 × 22)

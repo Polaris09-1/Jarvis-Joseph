@@ -7,6 +7,8 @@ el modelo viven en sus propios módulos.
 
 from __future__ import annotations
 
+import subprocess
+
 from rich.console import Console
 from rich.panel import Panel
 
@@ -20,6 +22,7 @@ from jarvis.core.exceptions import (
     ModelNotFoundError,
     ModelUnavailableError,
 )
+from jarvis.lab.speech import GREETING, Speaker, spoken
 
 AYUDA = """[bold]Comandos:[/]
   /recuerda <texto>  guarda algo en memoria permanente
@@ -30,6 +33,7 @@ AYUDA = """[bold]Comandos:[/]
   /herramientas      lista las herramientas disponibles y su riesgo
   /auditoria         verifica el registro de auditoría
   /lab               predicción, identidad y conexiones locales
+  /voz               activar, desactivar o probar voz en español
   /ayuda             esta ayuda
   /salir             cerrar"""
 
@@ -37,9 +41,12 @@ AYUDA = """[bold]Comandos:[/]
 class TerminalUI:
     """Bucle de conversación en la terminal."""
 
-    def __init__(self, app: Application, console: Console | None = None) -> None:
+    def __init__(
+        self, app: Application, console: Console | None = None, *, voice: bool = False
+    ) -> None:
         self.app = app
         self.console = console or Console()
+        self._speaker = Speaker(app.settings.paths.data_dir) if voice else None
         self._name = app.settings.persona.name
         self._address = app.settings.persona.address_user_as
 
@@ -85,15 +92,27 @@ class TerminalUI:
         self.console.print(f"[bold cyan]{self._name} ›[/] ", end="")
         status = self.app.status
         status.set("pensando")
-        error = self._stream_answer(text)
+        fragments: list[str] = []
+        error = self._stream_answer(text, fragments)
         if error:
             status.set("error")
             self.console.print(f"\n[red]{error}[/]")
             return
+        if self._speaker and fragments:
+            self._say(self._speaker, "".join(fragments))
         status.set("reposo")
         self.console.print("\n")
 
-    def _stream_answer(self, text: str) -> str | None:
+    def _say(self, speaker: Speaker, text: str) -> None:
+        try:
+            if spoken(text):
+                speaker.say(text)
+        except KeyboardInterrupt:
+            self.console.print("Lectura interrumpida.")
+        except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+            self.console.print(f"Voz no disponible. {exc}", markup=False)
+
+    def _stream_answer(self, text: str, fragments: list[str]) -> str | None:
         """Muestra la respuesta. Devuelve un mensaje de error, o ``None`` si todo fue bien."""
         answering = False
         try:
@@ -102,6 +121,8 @@ class TerminalUI:
                     if not answering:
                         answering = True
                         self.app.status.set("respondiendo")
+                    if self._speaker:
+                        fragments.append(event.text)
                     self.console.print(event.text, end="", style="cyan", highlight=False)
                 elif isinstance(event, ToolStarted):
                     self.console.print(f"\n[dim]· herramienta: {event.name}[/]", highlight=False)
@@ -130,6 +151,20 @@ class TerminalUI:
             if command == "/recuerda" and argument.strip():
                 memory.remember(argument)
                 self.console.print("[green]Anotado.[/]")
+            elif command == "/voz":
+                mode = argument.strip().casefold()
+                if mode == "activar":
+                    self._speaker = Speaker(self.app.settings.paths.data_dir)
+                    self.console.print("Las respuestas se leerán en voz alta durante esta sesión.")
+                elif mode == "desactivar":
+                    self._speaker = None
+                    self.console.print("Voz desactivada.")
+                elif mode == "probar":
+                    speaker = self._speaker or Speaker(self.app.settings.paths.data_dir)
+                    self._say(speaker, GREETING)
+                else:
+                    state = "activa" if self._speaker else "inactiva"
+                    self.console.print(f"Voz {state}. Usa /voz activar, desactivar o probar.")
             elif command == "/lab":
                 from jarvis.lab.cli import run
 

@@ -25,8 +25,9 @@ entorno real, y lo que no existe todavía.
 | Instalador de escritorio | Simulación, idempotencia, conflictos, copia de seguridad, desinstalación | `tests/integration/test_instalador.py` (HOME temporal) |
 | Diagnóstico | `jarvis --comprobar` | `tests/integration/test_diagnostics.py` |
 | Laboratorio | Beta, Markov, Kalman, Wilson, captura, perfiles y conexiones | `tests/unit/test_lab.py` y pruebas de integración |
+| Panel y voz | Consultas, catálogo, consentimiento, flujo de chat, filtro y salida WAV | `tests/unit/test_panel.py` y Cargo |
 
-374 pruebas en Linux con Python 3.12 y 3.14. Los periféricos se simulan.
+394 pruebas en Linux con Python 3.12 y 3.14. Los periféricos se simulan.
 Las pruebas con modelos reales se documentan aparte en el laboratorio.
 
 ## Implementado pero no verificado en un entorno real
@@ -37,15 +38,15 @@ Las pruebas con modelos reales se documentan aparte en el laboratorio.
 | Que el modelo use bien las herramientas | Depende del modelo real | `jarvis --comprobar` da una muestra; hace falta una batería de casos para medir fiabilidad |
 | Que 4096 tokens de contexto basten con diez esquemas de herramientas | No medido | Conversaciones largas con herramientas; revisar con `ollama ps` |
 | Píldora de Quickshell con las rutas nuevas | Sin Quickshell | `integracion/instalar.sh --simular`, luego instalar y reiniciar la barra |
-| Regla y arranque en niri (`niri/jarvis.kdl`) | Sin niri | `niri validate` tras instalar |
-| Terminal flotante con tmux y Alacritty (`bin/jarvis-abrir`) | Sin tmux ni Alacritty | Clic en la píldora |
+| Ausencia de terminal al iniciar Niri (`niri/jarvis.kdl`) | Sin niri | `niri validate` tras instalar |
+| Foco de la superficie y selector de ventanas | Qt probado fuera de Wayland | Clic, Escape y alternar ventanas |
 | Cambio de estado de la píldora desde JARVIS | Solo se comprobó que el fichero se escribe | Conversar con la píldora visible |
 
 ## No implementado
 
 | Capacidad | Nota |
 |---|---|
-| Voz continua, transcripción y síntesis | Investigado en `docs/research/` |
+| Escucha permanente y transcripción | Investigado en `docs/research/` |
 | Visión continua, pantalla y OCR | Investigado |
 | Navegación web y análisis de documentos | — |
 | Memoria semántica (búsqueda por significado, relaciones) | La memoria actual es una lista de textos |
@@ -55,11 +56,8 @@ Las pruebas con modelos reales se documentan aparte en el laboratorio.
 | Motor de seguridad en un proceso separado | Hoy todo corre en un proceso |
 | Persistencia de autorizaciones entre sesiones | Decisión deliberada: no sobreviven al proceso |
 | Vaciado de la papelera o borrado definitivo | Decisión deliberada |
-| Interfaz gráfica propia | Solo terminal y píldora de estado |
 | Batería de evaluación del modelo (tool calling, inyección) | Pendiente; necesita Ollama real |
 
 ## Pendiente inmediato
 
-1. Ejecutar `jarvis --comprobar` en el equipo real y anotar el resultado.
-2. Probar la integración de escritorio empezando por `--simular`.
-3. Decidir si `improvement/full-audit` se fusiona en `main`.
+Sigue [la lista de integración local](../../CONTINUAR_EN_CODEX.md). Valida primero la barra y los dispositivos. Ollama es opcional para los experimentos.

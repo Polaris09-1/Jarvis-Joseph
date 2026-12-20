@@ -5,10 +5,14 @@ set -eu
 BIN="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 REPO="$(dirname "$(dirname "$BIN")")"
 PYTHON="$REPO/.venv/bin/python"
+if [ -x "$REPO/.venv-lab/bin/python" ]; then PYTHON="$REPO/.venv-lab/bin/python"; fi
 if [ ! -x "$PYTHON" ]; then
     echo "No encuentro $PYTHON. Crea el entorno: python -m venv .venv && .venv/bin/pip install -e ." >&2
     exit 1
 fi
 # src/ en la ruta de módulos: funciona también sin haber instalado el paquete.
 export PYTHONPATH="$REPO/src${PYTHONPATH:+:$PYTHONPATH}"
+if [ "${1:-}" = "--panel" ]; then
+    exec "$PYTHON" -u -m jarvis.interfaces.panel
+fi
 exec "$PYTHON" -m jarvis "$@"

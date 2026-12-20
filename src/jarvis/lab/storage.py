@@ -72,8 +72,14 @@ def atomic(path: Path, data: bytes) -> None:
 
 
 def model(directory: Path, key: str, download: bool = False) -> str:
-    url, expected, size = MODELS[key]
-    path = directory / (key + ".onnx")
+    return verified_file(directory / (key + ".onnx"), MODELS[key], download, "modelos")
+
+
+def verified_file(
+    path: Path, spec: tuple[str, str, int], download: bool, command: str
+) -> str:
+    url, expected, size = spec
+    key = path.name
     if path.is_symlink():
         raise ValueError("Enlace simbólico en el almacén de modelos.")
     if path.is_file():
@@ -81,7 +87,7 @@ def model(directory: Path, key: str, download: bool = False) -> str:
             if hashlib.file_digest(f, "sha256").hexdigest() == expected:
                 return str(path)
     if not download:
-        raise ValueError(f"Modelo {key} ausente o alterado. Ejecuta «modelos».")
+        raise ValueError(f"Modelo {key} ausente o alterado. Ejecuta «{command}».")
     with urllib.request.urlopen(url, timeout=60) as response:
         if not response.geturl().startswith("https://"):
             raise ValueError("Se requiere HTTPS.")

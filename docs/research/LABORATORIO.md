@@ -3,6 +3,8 @@
 **Primera entrega experimental, 20 de diciembre de 2026.** Base modular `a23509e`.
 El núcleo matemático funciona con la biblioteca estándar de Python. El reconocimiento emplea CPU y modelos locales por demanda. Ningún comando del laboratorio llama a un modelo generativo.
 
+Para utilizar el laboratorio desde la barra con voz y acceso al catálogo, sigue [la guía del panel](../../JARVIS.md). La preparación siguiente es la alternativa para usar solo el laboratorio.
+
 ## Primera ejecución en Arch Linux
 
 Desde la raíz de una copia de esta rama, como usuario normal, ejecuta lo siguiente.

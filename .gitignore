@@ -18,3 +18,5 @@ logs/
 .venv-lab/
 *.onnx
 perfiles.enc
+
+/native/audio/target/

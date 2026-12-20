@@ -1,153 +1,53 @@
-# Jarvis en el escritorio
+# JARVIS en la barra hola
 
-Píldora de Jarvis en la barra, terminal flotante que se esconde sin cerrar lo que corre, y regla de niri.
-**Todo vive en este repositorio** (carpeta `integracion/`), esté donde esté clonado. El repo público `niri-kde` solo tiene dos ganchos genéricos
-y vacíos que no nombran a Jarvis; si quitas los enlaces (o borras este repositorio), el escritorio funciona igual.
+Pulsa la píldora para desplegar un panel arriba a la derecha. Otro clic, × o Escape lo ocultan. La interfaz conserva los mensajes mientras siga cargada. La barra crea una superficie de Wayland y abre un proceso Python por tuberías al primer uso. No arranca un emulador de terminal ni necesita tmux. El archivo de Niri ya no inicia JARVIS al entrar en la sesión.
 
-## Archivos
+## Preparación en Arch
 
-| Archivo | Qué es |
+Se requiere la barra Quickshell **hola** con su cargador de extras, Qt Quick Controls, una sesión Wayland con soporte para superficies de capa y Python con pip. El programa se instala en modo editable desde el repositorio, que debe mantenerse en la misma ubicación. Cargo es opcional. El laboratorio necesita PortAudio para el micrófono, una cámara V4L2 para el rostro y los adaptadores que se describen en [la guía del laboratorio](docs/research/LABORATORIO.md).
+
+```bash
+bash scripts/preparar_panel.sh --simular
+bash scripts/preparar_panel.sh
+```
+
+El primer comando muestra los enlaces. El segundo repite la simulación, se detiene ante conflictos, prepara .venv-lab, descarga y comprueba unos 132 MB de modelos además de las dependencias, ejecuta una predicción con datos aislados y crea los enlaces. No cambia las radios, no realiza capturas ni inicia Ollama. Recarga la instancia hola tras instalar. Si el escritorio aún utiliza otra copia, consulta [la migración](CONTINUAR_EN_CODEX.md).
+
+| Ruta que gestiona el instalador | Función |
 |---|---|
-| `integracion/quickshell/PildoraJarvis.qml` | La píldora (red de nodos, estados, clic, IPC) |
-| `integracion/bin/jarvis-abrir` | Abre/enfoca la terminal; con `alternar` (el clic) la oculta si ya está delante |
-| `integracion/bin/jarvis-ocultar` | **El comando para esconderla** sin parar lo que corre |
-| `integracion/bin/jarvis-estado` | Cambia el estado de la píldora desde la terminal o tu código |
-| `integracion/bin/jarvis-marcador` | Lo que corre ahora en la terminal (marcador hasta que pongas tu programa) |
-| `integracion/jarvis.conf` | **Qué programa se lanza** (`JARVIS_COMANDO`) y en qué carpeta |
-| `integracion/tmux/tmux.conf` | tmux propio de Jarvis (socket `jarvis`, sin barra: parece una terminal normal) |
-| `integracion/niri/jarvis.kdl` | Regla de ventana (flotante 860 × 540 arriba a la derecha) y el `spawn-at-startup` que lanza JARVIS al iniciar sesión |
-| `integracion/bin/jarvis-lanzar` | Ejecuta JARVIS (`python -m jarvis`) con el `.venv` de este repositorio |
-| `integracion/instalar.sh` | Crea los enlaces, los quita o muestra su estado; con `--simular` no cambia nada |
+| `~/.config/jarvis/integracion` | Enlace a integracion/ de esta copia |
+| `~/.local/share/hola/extras/PildoraJarvis.qml` | Entrada que la barra carga con tema, s y principal |
+| `~/.config/niri/extras.kdl` | Fragmento compatible con la inclusión opcional existente, sin arranque |
 
-### Cómo se engancha (enlaces, nada copiado)
+El instalador conserva la exclusión de privacidad en `~/.config/sincronizar-excluir.txt`. Consulta los enlaces con `integracion/instalar.sh estado`. Para revertir, ejecuta `integracion/instalar.sh quitar --simular` y después `integracion/instalar.sh quitar`. Recarga hola. Esto conserva el entorno, los modelos, las preferencias y los datos personales.
 
-- `~/.config/jarvis/integracion` → la carpeta `integracion/` de este repositorio. Es la ruta
-  estable que usan la píldora y la regla de niri, para no depender de dónde esté clonado.
-- `~/.local/share/hola/extras/PildoraJarvis.qml` → `integracion/quickshell/PildoraJarvis.qml`.
-  La barra (`hola`) carga **cualquier** `.qml` de esa carpeta al inicio de la isla derecha y le da
-  `tema` (colores de matugen), `s` (la barra) y `principal` (true solo en el monitor principal).
-- `~/.config/niri/extras.kdl` → `integracion/niri/jarvis.kdl`. `config.kdl` tiene `include optional=true "extras.kdl"`.
-- `~/.config/sincronizar-excluir.txt` (contiene `jarvis`): `sincronizar.sh` quita de la copia lo que coincida y
-  `revisar-privacidad.sh` **falla** si algo con ese texto se cuela en el repo público (nombre o contenido).
+## Desde el panel
 
-## La píldora
+| Acción | Resultado |
+|---|---|
+| Proyecto · `/buscar Kalman` · `/doc 4 2` | Índice local, coincidencias y página de un documento. El texto se muestra sin ejecutarlo ni enviarlo al modelo |
+| Probar voz · `/lab hablar Buenas tardes, señor.` | Reproduce una frase por la salida elegida en el sistema |
+| Voz activada | Lee las siguientes respuestas de chat. No habilita escucha |
+| Predecir | Selecciona una serie binaria de ejemplo. Sustitúyela o pulsa Enter |
+| `/lab tendencia 60 24 31 39 46 53` | Estima la medición siguiente a intervalos constantes y la probabilidad de alcanzar 60 |
+| Registrar | Completa el alias. Revisa el consentimiento, define la frase privada y confirma cada toma |
+| Rostro · Quién habla | Compara una muestra con perfiles guardados. El resultado es tentativo |
+| Wi-Fi · Bluetooth | Lista perfiles guardados o dispositivos emparejados. Usa `/lab wifi UUID` o `/lab bt MAC` y confirma un cambio concreto |
+| Estado · Ayuda | Muestra diagnóstico y comandos |
+| Texto libre | Usa el servidor de chat configurado. Los comandos locales funcionan por separado |
 
-Red de 7 nodos y 10 conexiones dibujada en un `Canvas` de 36 × 22, con el texto "Jarvis" (al pasar el cursor:
-"Jarvis · pensando"…). Colores de matugen (`tema.primary`), rojo en error. Estados:
+Las preguntas de autorización usan una respuesta vinculada a la solicitud. Ocultar el panel cancela una solicitud pendiente. Una acción ya iniciada puede continuar. Usa Detener para reiniciar el proceso. El interruptor de voz no silencia el audio que ya esté reproduciéndose. Las operaciones por lotes que piden aprobación quedan denegadas desde esta interfaz. La cámara y el micrófono se usan por toma. Las muestras no se guardan como grabaciones. Las plantillas de perfil son datos biométricos cifrados y siguen siendo sensibles. No uses su coincidencia para desbloquear dispositivos.
 
-| Estado | Aspecto | Fotogramas |
-|---|---|---|
-| `reposo` | respira despacio; a los 30 s se queda quieta | 4/s, luego 0 |
-| `escuchando` | una onda recorre los nodos de izquierda a derecha | ~15/s |
-| `pensando` | señales que viajan por las conexiones | ~15/s |
-| `respondiendo` | ondas que salen del nodo central | ~15/s |
-| `error` | rojo, parpadea | 4/s |
+## Voz y recursos
 
-Medido: en `pensando`, la barra +2 % de un núcleo y niri +1 %; en reposo largo, nada.
+El extra voz usa Piper es_MX-ald-medium en CPU. Es una voz sintética en español de México con tono ajustado y tratamiento formal. No reproduce la voz de un actor. Solo se carga al hablar. Omite enlaces y bloques de código y acorta textos extensos. La salida es PCM mono de 16 bits a 19,2 kHz. El reproductor busca pw-play, aplay o paplay. En auriculares Bluetooth, selecciona primero la salida en el escritorio.
 
-**Tras editar `PildoraJarvis.qml` hay que reiniciar la barra** (no vigila esta carpeta):
+El filtro de paso alto, la compresión, el retardo corto y el limitador trabajan muestra por muestra. Solo este bucle tiene una versión nativa en Rust, sin dependencias externas ni acceso al hardware. La implementación Python sirve de referencia y respaldo. Para omitir la compilación establece `JARVIS_COMPILAR_RUST=0` al instalar. Los modelos ONNX se descargan fuera del repositorio y se validan con tamaño y SHA-256.
 
-```bash
-pkill -f -- '-c hola$'; niri msg action spawn -- qs -c hola
-```
+Si solo necesitas la voz, ejecuta `bash scripts/preparar_voz.sh`. Prueba la salida con `.venv-lab/bin/jarvis --lab hablar` o exporta explícitamente con `.venv-lab/bin/jarvis --lab hablar "A sus órdenes, señor." --wav > muestra.wav`. La CLI de desarrollo admite `--voz` y `/voz activar`, `/voz desactivar` y `/voz probar`.
 
-(Ejecútalo tal cual en una terminal; dentro de un script, mejor matar por PID.)
+## Integración y pruebas
 
-## Cambiar de estado desde tu código
+El IPC de hola expone `qs -c hola ipc call jarvis` seguido de abrir, ocultar, alternar, info o estado pensando. Los estados son reposo, escuchando, pensando, respondiendo y error. La píldora comparte estado en `$XDG_RUNTIME_DIR/jarvis/estado`. El lanzador prefiere .venv-lab y usa .venv como alternativa. Los archivos antiguos de tmux y el marcador quedan fuera de la ruta de ejecución.
 
-Recomendado: **IPC de Quickshell** (es lo que usa todo el escritorio, sin archivos intermedios):
-
-```bash
-qs -c hola ipc call jarvis estado pensando     # reposo | escuchando | pensando | respondiendo | error
-qs -c hola ipc call jarvis info                # estado actual
-qs -c hola ipc call jarvis abrir               # muestra la terminal
-qs -c hola ipc call jarvis ocultar             # la esconde
-```
-
-JARVIS ya lo hace solo: al conversar escribe `pensando`, `respondiendo`, `reposo` o `error` en
-`$XDG_RUNTIME_DIR/jarvis/estado` (ver más abajo). Para cambiarlo a mano, el atajo `jarvis-estado pensando` (dentro de la terminal de Jarvis ya está en el `PATH`).
-
-Desde Python:
-
-```python
-import subprocess
-
-def estado(e: str) -> None:
-    # No bloquea a Jarvis si la barra no está: sin barra simplemente no pasa nada
-    subprocess.run(["qs", "-c", "hola", "ipc", "call", "jarvis", "estado", e],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2)
-```
-
-Alternativa sin `qs`: escribir el nombre del estado en `$XDG_RUNTIME_DIR/jarvis/estado`; la píldora lo vigila.
-El estado se guarda ahí, así que sobrevive a una recarga de la barra.
-
-## Abrir y ocultar la terminal
-
-- **Clic en la píldora** → `jarvis-abrir alternar`:
-  - no hay ventana → abre Alacritty (app-id `jarvis`, título "Jarvis") conectado a la sesión de tmux `jarvis`;
-    si la sesión no existe, la crea con `JARVIS_COMANDO`;
-  - hay ventana pero detrás → la enfoca (aunque esté en otro workspace);
-  - está delante → la oculta.
-- **`jarvis-ocultar`** (dentro de la terminal, desde tu programa o desde cualquier sitio) desconecta la ventana de
-  la sesión: la ventana se cierra y **el programa sigue corriendo** en tmux. El siguiente clic lo vuelve a mostrar
-  en el mismo punto. Probado: misma shell (mismo PID) antes y después de ocultar.
-- La sesión termina cuando termina el programa (o `tmux -L jarvis kill-session -t jarvis`).
-- Variables dentro: `JARVIS=1` y `PATH` con `integracion/bin`, para que tu programa llame a `jarvis-ocultar` y
-  `jarvis-estado` por su nombre.
-
-niri no puede minimizar ventanas: por eso se usa tmux para que "ocultar" no mate nada.
-
-## Lanzar tu programa
-
-Edita `integracion/jarvis.conf`:
-
-```bash
-JARVIS_COMANDO="$BIN/jarvis-lanzar"
-JARVIS_CARPETA="$HOME"
-```
-
-Vale para la **próxima** sesión: si ya hay una, ciérrala antes (sal del programa o
-`tmux -L jarvis kill-session -t jarvis`).
-
-**Ojo:** `integracion/niri/jarvis.kdl` sigue lanzando JARVIS al iniciar sesión en su propia ventana (como antes,
-título "JARVIS", fuera de tmux y sin la regla flotante). Cuando la terminal de la píldora lo lleve, quita esa línea
-`spawn-at-startup` para no tener dos Jarvis. Si quieres que arranque escondido con la sesión, se puede cambiar por:
-
-```kdl
-spawn-at-startup "sh" "-c" "exec tmux -L jarvis -f \"$HOME/.config/jarvis/integracion/tmux/tmux.conf\" new-session -d -s jarvis \"$HOME/.config/jarvis/integracion/bin/jarvis-lanzar\""
-```
-
-(sin probar aún).
-
-## Instalar
-
-```bash
-integracion/instalar.sh --simular    # muestra lo que haría, sin cambiar nada
-```
-
-```bash
-integracion/instalar.sh              # crea los enlaces que falten
-```
-
-```bash
-integracion/instalar.sh estado       # qué está instalado, sin instalar o es ajeno
-```
-
-El instalador es idempotente y no sobrescribe nada que no sea suyo: si un destino ya existe
-(por ejemplo, un enlace al proyecto original en `~/jarvis`), lo deja como está, avisa y termina
-con código 3. Con `--forzar` lo aparta como copia de seguridad (`*.copia-jarvis-<fecha>`) antes de
-enlazar. Lo que instala queda anotado en `~/.local/state/jarvis/instalacion.tsv`.
-
-> Estado de verificación: la sintaxis de los scripts y el instalador (contra directorios
-> temporales) están probados. La píldora, la regla de niri y la terminal de tmux **no se han
-> ejecutado** tras reorganizar las rutas; conviene probarlas con `--simular` primero.
-
-## Quitarlo todo
-
-```bash
-integracion/instalar.sh quitar     # luego reinicia la barra
-```
-
-Solo quita los enlaces que él mismo creó y que siguen apuntando donde los dejó, y restaura las
-copias de seguridad que hizo. El escritorio queda igual que sin Jarvis: sin píldora, sin regla,
-sin errores. La línea `jarvis` de `~/.config/sincronizar-excluir.txt` se conserva a propósito.
+La prueba Qt carga PanelJarvis.qml, escribe en el campo real, procesa una predicción con el motor, cancela una autorización y pulsa Escape. Solo el escritorio real permite verificar el cargador de extras, la gestión de foco, el IPC de Quickshell y el comportamiento del selector de ventanas.
