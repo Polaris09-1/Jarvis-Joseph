@@ -193,3 +193,11 @@ def test_data_directory_is_created_private(tmp_path: Path) -> None:
     app.audit.record("evento")  # lo primero que se escribe no relaja los permisos
     assert data.stat().st_mode & 0o777 == 0o700
     assert (data / "audit").stat().st_mode & 0o777 == 0o700
+
+
+def test_lab_private_templates_are_forbidden(tmp_path: Path) -> None:
+    app, _, _ = make(tmp_path, [])
+    tool = app.registry.get("leer_archivo")
+    assert tool is not None
+    path = ".local/share/jarvis/laboratorio/perfiles.enc"
+    assert app.engine.policy.path_risk(path, tool.effect)[0].name == "R4"

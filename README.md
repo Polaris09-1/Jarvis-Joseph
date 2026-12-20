@@ -5,9 +5,12 @@ que le pides y puede consultar y modificar archivos de tu directorio personal **
 un motor central de seguridad** que clasifica cada operación por riesgo, pide confirmación cuando
 hace falta y deja registro de todo.
 
-> **Estado real.** Lo descrito aquí está implementado y cubierto por pruebas automáticas. Lo que
-> aún no existe (voz, visión, web, interfaz gráfica propia) está en
-> [Limitaciones conocidas](#limitaciones-conocidas), no mezclado con lo que sí funciona.
+> **Nuevo laboratorio local.** [Guía de inicio en Arch y experimentos](docs/research/LABORATORIO.md).
+> Incluye pronósticos, identificación tentativa por cara y voz, Wi-Fi y Bluetooth.
+> Funciona bajo demanda sin arrancar el servidor Ollama. Falta validar los periféricos físicos.
+>
+> Para prepararlo en una copia de esta rama ejecuta `bash scripts/preparar_lab.sh`.
+> Después prueba `.venv-lab/bin/jarvis --lab eventos 101101`.
 
 ## Qué hace hoy
 
@@ -69,6 +72,7 @@ Termina con código 0 si todo está bien y 1 si algo falla.
 | `/tarea <texto>` | Divide una tarea en subtareas y las delega en subagentes |
 | `/herramientas` | Lista las herramientas y su riesgo |
 | `/auditoria` | Verifica la integridad del registro de auditoría |
+| `/lab` | Muestra los comandos del laboratorio local |
 | `/ayuda`, `/salir` | Ayuda y salida |
 
 ## Herramientas disponibles
@@ -142,7 +146,7 @@ Más detalle en [docs/architecture/arquitectura.md](docs/architecture/arquitectu
 scripts/check.sh
 ```
 
-Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 330 pruebas. Ninguna necesita Ollama, red ni
+Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 373 pruebas. Ninguna necesita Ollama, red ni
 escribe fuera de directorios temporales. Ver
 [docs/development/desarrollo.md](docs/development/desarrollo.md).
 
@@ -171,7 +175,8 @@ integracion/instalar.sh --simular
   personal que sea un enlace a otro disco no es accesible.
 - La memoria es una lista de textos; no hay búsqueda semántica.
 - Los subagentes se ejecutan en serie y la calidad del plan depende del modelo.
-- Sin voz, visión, navegación web, shell ni interfaz gráfica propia.
+- La cámara y el micrófono solo se usan en tomas explícitas del laboratorio.
+  Sin escucha continua, transcripción, navegación web, shell ni interfaz gráfica propia.
 
 ## Documentación
 

@@ -29,6 +29,7 @@ AYUDA = """[bold]Comandos:[/]
   /tarea <texto>     divide una tarea en subtareas y las delega en subagentes
   /herramientas      lista las herramientas disponibles y su riesgo
   /auditoria         verifica el registro de auditoría
+  /lab               predicción, identidad y conexiones locales
   /ayuda             esta ayuda
   /salir             cerrar"""
 
@@ -129,6 +130,10 @@ class TerminalUI:
             if command == "/recuerda" and argument.strip():
                 memory.remember(argument)
                 self.console.print("[green]Anotado.[/]")
+            elif command == "/lab":
+                from jarvis.lab.cli import run
+
+                run(argument.split(), self.app.settings.paths.data_dir)
             elif command == "/memoria":
                 lines = "\n".join(f"• {record.text}" for record in memory.recall()) or "(vacía)"
                 self.console.print(Panel(lines, title="Recuerdos", border_style="cyan"))

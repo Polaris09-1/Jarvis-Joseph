@@ -22,7 +22,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+sensores = [
+    "cryptography>=43", "numpy>=1.26,<3", "opencv-python-headless>=4.10,<5",
+    "sherpa-onnx==1.13.8", "sounddevice>=0.5,<1",
+]
+dev = ["cryptography>=43", "pytest>=8", "ruff>=0.6", "mypy>=1.10"]
 
 [project.scripts]
 jarvis = "jarvis.main:main"
@@ -60,7 +64,7 @@ warn_unused_ignores = true
 # Solo los módulos nuevos se comprueban en modo estricto. El código heredado
 # (interfaces.cli, tools.router, tools.filesystem.queries) se irá incorporando
 # a medida que se refactorice.
-files = ["src/jarvis/core", "src/jarvis/memory", "src/jarvis/ai", "src/jarvis/interfaces", "src/jarvis/main.py", "src/jarvis/__main__.py", "src/jarvis/security", "src/jarvis/tools", "src/jarvis/agents", "src/jarvis/integrations"]
+files = ["src/jarvis/lab", "src/jarvis/core", "src/jarvis/memory", "src/jarvis/ai", "src/jarvis/interfaces", "src/jarvis/main.py", "src/jarvis/__main__.py", "src/jarvis/security", "src/jarvis/tools", "src/jarvis/agents", "src/jarvis/integrations"]
 
 [[tool.mypy.overrides]]
 module = ["ollama", "ollama.*"]

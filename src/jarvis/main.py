@@ -34,6 +34,9 @@ def _parser() -> argparse.ArgumentParser:
         help="comprueba datos, auditoría, memoria y conexión con el modelo, y termina",
     )
     parser.add_argument(
+        "--lab", nargs=argparse.REMAINDER, help="laboratorio local, ver --lab --help"
+    )
+    parser.add_argument(
         "mensaje",
         nargs="*",
         help="si se indica, responde a este mensaje y termina",
@@ -55,6 +58,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         settings = load_settings(args.config)
+        if args.lab is not None:
+            from jarvis.lab.cli import run
+
+            return run(args.lab, settings.paths.data_dir)
         app = build_application(
             settings,
             approver=ConsoleApprover(console),

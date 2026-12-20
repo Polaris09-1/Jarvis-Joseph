@@ -37,3 +37,16 @@ argumentos y recursos (no solo por nombre de herramienta), los subagentes no her
 no existe ejecución de comandos.
 
 Astryx (Meta) se evaluó como posible interfaz y no se usa. Ver `docs/research/`.
+
+## Laboratorio opcional
+
+El extra `sensores` usa NumPy, OpenCV headless, sherpa-onnx, sounddevice y cryptography.
+Los pesos no se redistribuyen. El comando `modelos` obtiene archivos de los siguientes proyectos
+y verifica los SHA-256 fijados en `src/jarvis/lab/storage.py`.
+
+- [YuNet, repositorio con licencia MIT](https://huggingface.co/opencv/face_detection_yunet/blob/main/LICENSE).
+- [SFace, repositorio con licencia Apache 2.0](https://huggingface.co/opencv/face_recognition_sface/blob/main/LICENSE).
+- [CAM++ de 3D-Speaker, distribución ONNX de sherpa](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models).
+  Revisar por separado las condiciones de los pesos y del corpus antes de redistribuir o comercializar.
+- [PortAudio](https://www.portaudio.com/), [NetworkManager](https://networkmanager.dev/) y
+  [BlueZ](https://www.bluez.org/) se usan desde el sistema cuando están disponibles.

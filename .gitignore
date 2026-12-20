@@ -14,3 +14,7 @@ logs/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+
+.venv-lab/
+*.onnx
+perfiles.enc

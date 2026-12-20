@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Rama `improvement/full-audit`. Este documento separa tres cosas que no deben confundirse: lo que
+Base modular con [laboratorio experimental](../research/LABORATORIO.md). Este documento separa tres cosas que no deben confundirse: lo que
 está implementado y probado, lo que está implementado pero no se ha podido verificar en un
 entorno real, y lo que no existe todavía.
 
@@ -24,8 +24,10 @@ entorno real, y lo que no existe todavía.
 | Terminal | Comandos, bucle, mensajes de error, estado para la píldora | `tests/unit/test_cli.py`, `tests/unit/test_desktop_status.py` |
 | Instalador de escritorio | Simulación, idempotencia, conflictos, copia de seguridad, desinstalación | `tests/integration/test_instalador.py` (HOME temporal) |
 | Diagnóstico | `jarvis --comprobar` | `tests/integration/test_diagnostics.py` |
+| Laboratorio | Beta, Markov, Kalman, Wilson, captura, perfiles y conexiones | `tests/unit/test_lab.py` y pruebas de integración |
 
-330 pruebas; pasan en Python 3.11, 3.13 y 3.14.
+373 pruebas en Linux con Python 3.12 y 3.14. Los periféricos se simulan.
+Las pruebas con modelos reales se documentan aparte en el laboratorio.
 
 ## Implementado pero no verificado en un entorno real
 
@@ -43,8 +45,8 @@ entorno real, y lo que no existe todavía.
 
 | Capacidad | Nota |
 |---|---|
-| Voz (escucha, síntesis, reconocimiento del hablante) | Investigado en `docs/research/` |
-| Visión (cámara, pantalla, OCR) | Investigado |
+| Voz continua, transcripción y síntesis | Investigado en `docs/research/` |
+| Visión continua, pantalla y OCR | Investigado |
 | Navegación web y análisis de documentos | — |
 | Memoria semántica (búsqueda por significado, relaciones) | La memoria actual es una lista de textos |
 | Herramientas de memoria para el modelo | Los recuerdos se gestionan con comandos del usuario |

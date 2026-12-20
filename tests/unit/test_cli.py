@@ -212,3 +212,12 @@ def test_main_reports_invalid_configuration(
     assert main(["--config", str(config)]) == 2
     assert "Configuración no válida" in capsys.readouterr().out
     assert main(["--config", str(tmp_path / "no-existe.toml")]) == 2
+
+
+def test_lab_never_calls_conversation(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    app = make_app(tmp_path)
+    ui, _ = make_ui(app)
+    assert ui.handle_command("/lab eventos 1101")
+    assert '"siguiente"' in capsys.readouterr().out
+    assert app.memory.history() == []
+    assert not app.model.calls  # type: ignore[attr-defined]
