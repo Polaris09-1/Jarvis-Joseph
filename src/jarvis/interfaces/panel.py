@@ -206,15 +206,17 @@ class Bridge:
         elif cmd.startswith("/"):
             msg = HELP
         else:
-            answer: list[str] = []
-            for event in app.conversation.respond(query):
-                if isinstance(event, TextDelta):
-                    if not answer:
-                        self.send("state", "respondiendo")
-                    self.send("delta", event.text)
-                    answer.append(event.text)
-            if voice:
-                self.speak(app, "".join(answer))
+            if voice and self.speaker is None:
+                self.speaker = speech.Speaker(app.settings.paths.data_dir)
+            answering = False
+            with speech.Narration(self.speaker if voice else None) as reader:
+                for event in app.conversation.respond(query):
+                    if isinstance(event, TextDelta):
+                        if not answering:
+                            self.send("state", "respondiendo")
+                            answering = True
+                        self.send("delta", event.text)
+                        reader.feed(event.text)
             return
         self.send("message", msg[:12000])
 

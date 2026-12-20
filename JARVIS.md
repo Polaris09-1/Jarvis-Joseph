@@ -42,11 +42,25 @@ Las preguntas de autorización usan una respuesta vinculada a la solicitud. Ocul
 
 ## Voz y recursos
 
-El extra voz usa Piper es_MX-claude-high en CPU. La voz femenina tiene base mexicana y usa pronunciación latinoamericana (es-419). Friday usa un registro formal sin voseo. El acento puede percibirse según la frase. No reproduce la voz de un actor. Solo se carga al hablar. Omite enlaces y bloques de código y acorta textos extensos. La salida es PCM mono de 16 bits a 22,05 kHz. El reproductor busca pw-play, aplay o paplay. En auriculares Bluetooth, selecciona primero la salida en el escritorio.
+El extra voz usa Piper es_MX-claude-high en CPU. La voz femenina tiene base mexicana y usa pronunciación latinoamericana (es-419). Friday usa un registro formal sin voseo. El acento puede percibirse según la frase. No reproduce la voz de un actor. Solo se carga al hablar. Omite enlaces y bloques de código. Las respuestas largas se leen por frases. La salida es PCM mono de 16 bits a 22,05 kHz. El reproductor usa sounddevice y PortAudio. Si no puede abrir el dispositivo, busca pw-play, aplay o paplay. En auriculares Bluetooth, selecciona primero la salida en el escritorio.
 
 El filtro de paso alto, la compresión y el limitador trabajan muestra por muestra. Solo este bucle tiene una versión nativa en Rust, sin dependencias externas ni acceso al hardware. La implementación Python sirve de referencia y respaldo. Para omitir la compilación establece `JARVIS_COMPILAR_RUST=0` al instalar. Los modelos ONNX se descargan fuera del repositorio y se validan con tamaño y SHA-256.
 
 Para actualizar únicamente la voz ejecuta `bash scripts/preparar_voz.sh` y recarga la barra hola para que el proceso use el nuevo modelo. Los archivos de voz anteriores se conservan. Prueba la salida con `.venv-lab/bin/friday --lab hablar` o exporta explícitamente con `.venv-lab/bin/friday --lab hablar "A sus órdenes, señor." --wav > muestra.wav`. La CLI de desarrollo admite `--voz` y `/voz activar`, `/voz desactivar` y `/voz probar`.
+
+### Reproducción continua
+
+El panel y la terminal envían el texto conforme llega. El sintetizador espera frases completas, respeta decimales y abreviaturas comunes y vacía el último fragmento al finalizar. Los delimitadores principales son punto, interrogación, exclamación y punto y coma. Para frases excepcionalmente largas se busca un límite de cláusula o palabra. No se envía cada token por separado.
+
+Un hilo mantiene la sesión de ONNX Runtime en CPU con dos hilos internos, optimizaciones del grafo y la misma voz de un solo hablante. Otro hilo reproduce el PCM. La cola admite tres fragmentos de audio pendientes. El modelo trabaja a su frecuencia nativa de 22 050 Hz y el reproductor solicita bloques de 1024 muestras. Friday no remuestrea. El sistema de sonido puede convertir la señal según el dispositivo.
+
+Las uniones conservan 397 muestras para una mezcla lineal de unos 18 ms. No se añaden los antiguos 160 ms de silencio por oración. Si el modelo de texto tarda más que el audio disponible, se completa el periodo con silencio y se suaviza la siguiente entrada. La exportación WAV aplica la misma mezcla sin esperas de reproducción y admite hasta 90 segundos por archivo.
+
+### Medir la salida en el equipo
+
+Tras actualizar la instalación, ajusta el volumen y ejecuta `.venv-lab/bin/python scripts/probar_continuidad.py`. Se reproduce dos veces un texto de prueba enviado por palabras, primero con arranque en frío y luego con el modelo cargado. La prueba no necesita Ollama ni usa el micrófono.
+
+Comprueba que haya una apertura por respuesta y cero subalimentaciones. El primer envío mide el momento de la primera escritura a PortAudio. La latencia audible también depende de la salida seleccionada y del transporte Bluetooth. Los reproductores externos alternativos carecen de este contador. Si hay pausas, compara la misma frase exportada con `--wav` y mediante los altavoces de la laptop.
 
 ## Actualizar una instalación existente
 

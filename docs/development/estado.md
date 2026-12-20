@@ -25,9 +25,9 @@ entorno real, y lo que no existe todavía.
 | Instalador de escritorio | Simulación, idempotencia, conflictos, copia de seguridad, desinstalación | `tests/integration/test_instalador.py` (HOME temporal) |
 | Diagnóstico | `jarvis --comprobar` | `tests/integration/test_diagnostics.py` |
 | Laboratorio | Beta, Markov, Kalman, Wilson, captura, perfiles y conexiones | `tests/unit/test_lab.py` y pruebas de integración |
-| Panel y voz | Consultas, catálogo, consentimiento, flujo de chat, filtro y salida WAV | `tests/unit/test_panel.py` y Cargo |
+| Panel y voz | Consultas, catálogo, consentimiento, flujo de chat, filtro y salida WAV | `tests/unit/test_panel.py`, `tests/unit/test_tts_stream.py` y Cargo |
 
-404 pruebas en Linux con Python 3.12. Los periféricos se simulan.
+420 pruebas en Linux con Python 3.12. Los periféricos se simulan.
 Las pruebas con modelos reales se documentan aparte en el laboratorio.
 
 El nombre Friday se probó por texto con Qt. El detector de voz se comprobó con entradas simuladas. Ver [validación pendiente](../../CONTINUAR_EN_CODEX.md).

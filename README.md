@@ -28,7 +28,7 @@ hace falta y deja registro de todo.
 - Confirmación por teclado para todo lo que modifica algo; papelera en lugar de borrado.
 - Registro de auditoría encadenado.
 - Delegación de tareas en subagentes con permisos reducidos (`/tarea`).
-- Panel de Quickshell para Niri, voz en español, filtro de audio opcional en Rust y consulta local de documentos.
+- Panel de Quickshell para Niri, voz en español por frases, filtro de audio opcional en Rust y consulta local de documentos.
 
 ## Requisitos
 
@@ -154,7 +154,7 @@ Más detalle en [docs/architecture/arquitectura.md](docs/architecture/arquitectu
 scripts/check.sh
 ```
 
-Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 404 pruebas. Ninguna necesita Ollama, red ni
+Ejecuta `ruff`, `mypy` (estricto) y `pytest`: 420 pruebas. Ninguna necesita Ollama, red ni
 escribe fuera de directorios temporales. Ver
 [docs/development/desarrollo.md](docs/development/desarrollo.md).
 

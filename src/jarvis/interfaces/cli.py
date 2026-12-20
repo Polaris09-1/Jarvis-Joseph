@@ -22,7 +22,7 @@ from jarvis.core.exceptions import (
     ModelNotFoundError,
     ModelUnavailableError,
 )
-from jarvis.lab.speech import GREETING, Speaker, spoken
+from jarvis.lab.speech import GREETING, Narration, Speaker, spoken
 
 AYUDA = """[bold]Comandos:[/]
   /recuerda <texto>  guarda algo en memoria permanente
@@ -92,14 +92,20 @@ class TerminalUI:
         self.console.print(f"[bold cyan]{self._name} ›[/] ", end="")
         status = self.app.status
         status.set("pensando")
-        fragments: list[str] = []
-        error = self._stream_answer(text, fragments)
+        error = None
+        try:
+            with Narration(self._speaker) as reader:
+                error = self._stream_answer(text, reader)
+                if error:
+                    reader.cancel()
+        except ValueError as exc:
+            self.console.print(str(exc), markup=False)
+        except KeyboardInterrupt:
+            self.console.print("Lectura interrumpida.")
         if error:
             status.set("error")
             self.console.print(f"\n[red]{error}[/]")
             return
-        if self._speaker and fragments:
-            self._say(self._speaker, "".join(fragments))
         status.set("reposo")
         self.console.print("\n")
 
@@ -112,7 +118,7 @@ class TerminalUI:
         except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
             self.console.print(f"Voz no disponible. {exc}", markup=False)
 
-    def _stream_answer(self, text: str, fragments: list[str]) -> str | None:
+    def _stream_answer(self, text: str, reader: Narration) -> str | None:
         """Muestra la respuesta. Devuelve un mensaje de error, o ``None`` si todo fue bien."""
         answering = False
         try:
@@ -121,8 +127,7 @@ class TerminalUI:
                     if not answering:
                         answering = True
                         self.app.status.set("respondiendo")
-                    if self._speaker:
-                        fragments.append(event.text)
+                    reader.feed(event.text)
                     self.console.print(event.text, end="", style="cyan", highlight=False)
                 elif isinstance(event, ToolStarted):
                     self.console.print(f"\n[dim]· herramienta: {event.name}[/]", highlight=False)

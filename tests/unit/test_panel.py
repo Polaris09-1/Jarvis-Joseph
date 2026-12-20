@@ -41,10 +41,10 @@ def test_recovers_bad_input(tmp_path):
 
 def test_chat_stream_and_opt_in_voice(tmp_path):
     app = make_app(tmp_path, ["Buenos", " días."], "Otra frase.")
-    with patch.object(speech.Speaker, "say") as say:
+    with patch.object(speech.Speaker, "synthesize", return_value=[]) as synth:
         rows = run(app, request("Hola", True) + request("Otra"))
     assert "".join(r["text"] for r in rows if r["kind"] == "delta") == "Buenos días.Otra frase."
-    say.assert_called_once_with("Buenos días.")
+    synth.assert_called_once_with("Buenos días.")
 
 
 def test_no_implicit_consent(tmp_path):
@@ -172,11 +172,13 @@ def test_spoken_call(tmp_path, detected):
     with (
         patch("jarvis.interfaces.panel.secrets.token_hex", return_value="one"),
         patch("jarvis.lab.senses.hear_name", return_value=detected) as listen,
-        patch.object(speech.Speaker, "say") as say,
+        patch.object(speech.Speaker, "synthesize", return_value=[]) as synth,
     ):
         rows = run(app, request("/llamar", True) + reply)
     listen.assert_called_once()
-    assert say.call_count == int(detected)
+    assert [c.args[0] for c in synth.call_args_list] == (
+        ["Aquí estoy, señor.", "¿En qué puedo ayudarle?"] if detected else []
+    )
     assert any(r["kind"] == "delta" for r in rows) == detected
     assert not app.model.calls
 
